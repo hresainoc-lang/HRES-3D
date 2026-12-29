@@ -94,7 +94,7 @@ export function createLook(world, renderer) {
       #endif
     }`;
   const chunk = (src, name, after) => src.replace(`#include <${name}>`, `#include <${name}>\n${after}`);
-  const relight = f => chunk(chunk(f, 'lights_fragment_begin', 'vec3 baseLight = irradiance;'), 'lights_fragment_maps', LIGHT); // 漫射只用天光，天空貼圖只負責反光
+  const relight = (f, known) => chunk(chunk(f, 'lights_fragment_begin', 'vec3 baseLight = irradiance;'), 'lights_fragment_maps', known ? LIGHT.replace('skyAt(gn)', 'gSky') : LIGHT); // 漫射只用天光，天空貼圖只負責反光
   // 只套用室內外光線（植物、牌子）
   function lit(mat) {
     mat.onBeforeCompile = s => {
@@ -164,9 +164,10 @@ export function createLook(world, renderer) {
         #endif`);
       let f = chunk(s.fragmentShader, 'common', `${FRAG} varying vec3 vLoc; flat varying vec3 vSize; flat varying mat3 vRot;
         uniform sampler2D tGrain; uniform float uFine; ${many ? 'uniform highp sampler2D tFin; flat varying float vFin; varying float vBend; vec4 uTile, uMix; vec2 uVary; vec4 gFin; vec3 gBase;' : 'uniform vec4 uTile, uMix; uniform vec2 uVary;'}
-        vec3 gBump = vec3(0.0); float gGrout = 0.0, gWear = 0.0, gGlow = 1.0;`);
+        vec3 gBump = vec3(0.0); float gGrout = 0.0, gWear = 0.0, gGlow = 1.0, gSky = 0.0; // gSky：天光分布只查一次，雨痕與光線共用`);
       f = chunk(f, 'color_fragment', `${many ? `
         { int row = int(vFin + 0.5); uTile = texelFetch(tFin, ivec2(0, row), 0); uMix = texelFetch(tFin, ivec2(1, row), 0); gFin = texelFetch(tFin, ivec2(2, row), 0); uVary = vec2(gFin.x, step(5.0, gFin.w)); gBase = diffuseColor.rgb; }` : ''}
+        gSky = skyAt(normalize(vNor) * (gl_FrontFacing ? 1.0 : -1.0));
         vec3 an = abs(normalize(vNor)); bool flatY = an.y > 0.6, sideX = !flatY && an.x > an.z;
         vec2 m = flatY ? vPos.xz : sideX ? vPos.zy : vPos.xy; ${many ? 'if (vBend > 500.0 && !flatY) m.x = vBend - 1000.0;' : ''} vec2 uvw = m / uTile.xy, fw = max(fwidth(uvw), 1e-5);
         uvw.x += 0.5 * mod(floor(uvw.y), 2.0) * (uTile.z < 2.5 ? uTile.z : 0.0);
@@ -178,7 +179,7 @@ export function createLook(world, renderer) {
         float fade = 1.0 - smoothstep(0.3, 0.75, max(fw.x, fw.y)), rnd = fract(sin(dot(floor(uvw), vec2(12.99, 78.23))) * 43758.5) - 0.5;
         gGrout = max(ln.x, ln.y) * fade * step(0.05, abs(uTile.w));
         diffuseColor.rgb *= (1.0 - gGrout * uTile.w) * (1.0 - 0.2 * max(uTile.w, 0.0) * (1.0 - fade)) * (1.0 + rnd * uVary.x * fade);
-        vec2 nudge = vec2(0.0);
+        vec2 nudge = vec2(0.0); float wide = 0.5;
         if (uTile.z > 1.5 && uTile.z < 2.5) { // 樹籬與灌木：一片片大小、方向、深淺不一的葉子，葉間留暗縫
           float best = 9.0; vec2 pick = vec2(0.0), base = floor(uvw);
           for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
@@ -215,23 +216,23 @@ export function createLook(world, renderer) {
             vec2 L = flatY ? vSize.xz : sideX ? vSize.zy : vSize.xy; turn = uVary.y > 0.5 ? L.y > L.x : uTile.y > uTile.x;
             q = (turn ? m.yx : m) * vec2(0.22, 2.6) + (uVary.y > 0.5 ? vec2(0.0) : vec2(rnd * 7.0, rnd * 3.0));
           }
-          vec4 t = texture2D(tGrain, q), big = texture2D(tGrain, m * 0.11 + 0.37);
+          bool close_ = vViewPosition.z < 40.0; vec4 t = close_ ? texture2D(tGrain, q) : vec4(0.5), big = texture2D(tGrain, m * 0.11 + 0.37); wide = big.b;
           float near = (1.0 - smoothstep(14.0, 40.0, vViewPosition.z)) * smoothstep(0.08, 0.4, abs(dot(normalize(vNormal), normalize(vViewPosition)))); // 遠處與斜看時淡出，避免拉成條紋
-          diffuseColor.rgb *= 1.0 + (t.b - 0.5) * (uMix.x * 0.7 + uMix.y) * near + (big.b - 0.5) * uMix.x * (1.0 - smoothstep(35.0, 110.0, vViewPosition.z)) + (texture2D(tGrain, m * 3.7).a - 0.5) * uMix.z * near;
+          diffuseColor.rgb *= 1.0 + (t.b - 0.5) * (uMix.x * 0.7 + uMix.y) * near + (big.b - 0.5) * uMix.x * (1.0 - smoothstep(35.0, 110.0, vViewPosition.z)) + (close_ && uMix.z > 0.0 ? (texture2D(tGrain, m * 3.7).a - 0.5) * uMix.z * near : 0.0); // 40 公尺外看不見的細紋不取樣
           gWear = (t.b - 0.5) * 0.25;
           vec2 slope = (t.rg - 0.5) * uMix.w * near; if (uMix.y > 0.0) slope = turn ? vec2(slope.g, slope.r * 0.1) : vec2(slope.r * 0.1, slope.g);
           nudge = -slope;
           vec2 lip = smoothstep(vec2(0.09), vec2(0.02), edge) * sign(cell) * fade * step(0.05, uTile.w) * step(uTile.xy, vec2(50.0)); nudge += lip * 0.32; // 磚縫旁的倒角
         }
         if (uFine > 0.5) { // 日曬雨淋：只發生在露天的面。地面有大片深淺，牆面有雨痕，牆腳有濺起的泥水
-          vec3 wn = normalize(vNor); float open_ = smoothstep(0.5, 0.95, skyAt(wn)) * (1.0 - smoothstep(120.0, 260.0, vViewPosition.z));
+          vec3 wn = normalize(vNor); float open_ = smoothstep(0.5, 0.95, gSky) * (1.0 - smoothstep(120.0, 260.0, vViewPosition.z));
           if (open_ > 0.0 && flatY && wn.y > 0.0) {
-            float a = texture2D(tGrain, m * 0.0117 + 0.2).b, b = texture2D(tGrain, m * 0.041 + 0.6).b, rough_ = step(0.2, uMix.x);
+            float a = texture2D(tGrain, m * 0.0117 + 0.2).b, b = wide, rough_ = step(0.2, uMix.x);
             float leafy = step(0.3, uMix.x) * step(diffuseColor.r * 1.04, diffuseColor.g) * step(diffuseColor.b * 1.35, diffuseColor.g);
             diffuseColor.rgb *= 1.0 + open_ * ((a - 0.5) * 0.4 + (b - 0.5) * 0.26) * mix(0.3, 1.0, rough_);
             diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(1.16, 1.0, 0.82), vec3(0.88, 0.98, 0.92), smoothstep(0.2, 0.75, a * 0.6 + b * 0.4)), leafy * open_); // 草地：乾的偏黃、濕的偏綠
           } else if (open_ > 0.0 && !flatY && (vSize.y == 0.0 || (vSize.y > 0.35 && max(vSize.x, vSize.z) > 1.2))) {
-            float run = texture2D(tGrain, vec2(m.x * 0.47, m.y * 0.017 + 0.3)).b, spot = texture2D(tGrain, m * vec2(0.21, 0.13)).b;
+            float run = texture2D(tGrain, vec2(m.x * 0.47, m.y * 0.017 + 0.3)).b, spot = wide;
             diffuseColor.rgb *= 1.0 - open_ * (0.2 * smoothstep(0.45, 0.95, run) * (0.4 + spot) + 0.3 * (1.0 - smoothstep(0.05, 0.4 + 0.8 * spot, vPos.y)));
           }
         }
@@ -251,7 +252,7 @@ export function createLook(world, renderer) {
           }
           normal = normalize(normal + (viewMatrix * vec4(add, 0.0)).xyz);
         }`);
-      s.fragmentShader = relight(f);
+      s.fragmentShader = relight(f, true);
     };
     mat.customProgramCacheKey = () => plain ? 'plain' : many ? 'uber' : color === 'glass' ? 'glass' : 'surface';
     return mat;

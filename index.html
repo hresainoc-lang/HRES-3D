@@ -31,7 +31,8 @@ button:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; }
 #plants b { min-width: 1.6em; text-align: right; color: var(--brick); font-variant-numeric: tabular-nums; }
 #plants button[aria-current=true] { background: var(--brick); color: #fff; }
 #plants button[aria-current=true] b { color: #fff; }
-#panel { width: 236px; display: grid; gap: 10px; background: var(--ink); color: var(--cream); padding: 12px; border-radius: 6px; font-size: 15px; touch-action: manipulation; }
+#tools { z-index: 3; }
+#panel { width: 236px; max-height: calc(100vh - 290px); max-height: calc(100dvh - 290px); min-height: 200px; overflow-y: auto; display: grid; gap: 10px; background: var(--ink); color: var(--cream); padding: 12px; border-radius: 6px; font-size: 15px; touch-action: manipulation; }
 #panel[hidden] { display: none; }
 #panel label { display: grid; gap: 4px; }
 #panel label span { display: flex; justify-content: space-between; }
@@ -43,6 +44,7 @@ button:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; }
 #panel a { color: #ffd9a0; }
 #meter { right: 12px; top: 166px; margin: 0; background: #17201fd9; color: #d8f0dc; padding: 8px 12px; border-radius: 6px; font: 13px/1.55 ui-monospace, "Noto Sans Mono", "Noto Sans TC", monospace; font-variant-numeric: tabular-nums; pointer-events: none; }
 #meter[hidden] { display: none; }
+@media (max-width: 600px) { #meter { top: auto; bottom: 170px; font-size: 11px; padding: 6px 8px; } }
 #loading { display: grid; gap: 8px; justify-items: center; }
 #loading[hidden], #play[hidden] { display: none; }
 #loading progress { width: min(320px, 70vw); height: 12px; accent-color: var(--brick); }
@@ -109,7 +111,7 @@ button:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; }
 <button id="jump" class="hud">跳</button>
 <div id="lift" class="hud" hidden role="group" aria-label="電梯樓層"><p id="liftsay" aria-live="polite"></p><button>地下一樓</button><button>1 樓</button><button>2 樓</button><button>3 樓</button></div>
 <button id="act" class="hud" hidden></button>
-<div id="hint" class="hud">W A S D 移動　滑鼠轉視角　Shift 跑步　空白鍵跳　E 開關門　P 植物列表　Esc 放開滑鼠</div>
+<div id="hint" class="hud">W A S D 移動　滑鼠轉視角　Shift 跑步　空白鍵跳　E 開關門　P 植物列表　O 設定　Esc 放開滑鼠</div>
 <div id="start">
   <h1>和仁校園</h1>
   <p id="how">在校園裡走一走，看看哪裡跟真的學校不一樣。走到門前可以開門、關門；中棟東側的電梯可以搭到地下一樓和各樓層。</p>

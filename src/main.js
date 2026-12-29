@@ -710,6 +710,7 @@ addEventListener('keydown', e => {
   if (/^(Space|Arrow)/.test(e.code)) e.preventDefault();
   if (e.code === 'KeyB' && !e.repeat) setBird(!bird);
   if (e.code === 'KeyE' && !e.repeat) useDoor();
+  if (e.code === 'KeyO' && !e.repeat) openPanel($('panel').hidden);
   if (e.code === 'KeyP' && !e.repeat) openPlants(plantList.hidden);
   const floor = /^(?:Digit|Numpad)([0-3])$/.exec(e.code); if (floor && cabin(lift, player) !== null) ride(lift, +floor[1]);
 });
@@ -892,7 +893,7 @@ function frame(now) {
 
 scene.traverse(o => { if (o.material?.userData.uber) swaps.push([o, o.material, plainOf(o.material)]); });
 scene.updateMatrixWorld(true); scene.traverse(o => { if (o !== sky && o !== scene) o.matrixAutoUpdate = false; }); // 靜止的東西不必每格重算位置
-goTo(PLACES[0]);
+goTo(PLACES.find(p => p.name === '校門廣場'));
 const culling = query.get('cull') !== '0'; // ?cull=0：關掉遮擋剔除，對照用
 setQuality(fromQuery(query.get('q')) ?? (fixed ? 'auto' : settings.quality)); if (fixed) Object.assign(settings, { fov: 72, bob: 0 }); // 固定畫質時用一致的視野，才能公平比較
 if (query.has('hud')) settings.hud = query.get('hud') !== '0'; applySettings(false);

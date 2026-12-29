@@ -18,9 +18,10 @@ test('路面的三角形剛好鋪滿外框：沒有洞，也沒有重疊', () =>
 
 test('沒有草地、泥土或其他鋪面蓋在路面上', () => {
   const roads = Object.values(ROADS).map(rounded), bad = [], lay = /^(lawn|garden|grass|soil|plaza|paving|pebble|stepDark|grassBlock|brickPath)$/;
+  const boxes = world.boxes.filter(b => lay.test(b.color) && b.y1 > ROAD_Y - 0.004 && b.y1 < 0.3), polys = world.polys.filter(p => lay.test(p.color) && low(p) && Math.max(...[p.y1].flat()) > ROAD_Y - 0.004); // 先挑出可能蓋住路面的，檢查的點與條件都不變
   for (let x = -79; x < 104; x += 0.5) for (let z = -55; z < 150; z += 0.5) if (roads.some(P => inside(P, x, z))) {
-    for (const b of world.boxes) if (lay.test(b.color) && b.y1 > ROAD_Y - 0.004 && b.y1 < 0.3 && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) bad.push([b.color, x, z]);
-    for (const p of world.polys) if (lay.test(p.color) && low(p) && Math.max(...[p.y1].flat()) > ROAD_Y - 0.004 && inside(p.points, x, z)) bad.push([p.color, x, z]);
+    for (const b of boxes) if (x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) bad.push([b.color, x, z]);
+    for (const p of polys) if (inside(p.points, x, z)) bad.push([p.color, x, z]);
   }
   assert.deepEqual(bad.slice(0, 8), []);
 });
