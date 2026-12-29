@@ -8,7 +8,7 @@
 | 校徽、校名 | 依學校識別重繪 | 學校所有 | 由學校決定 |
 | `assets/world-map.jpg` | 現場照片裁切拉正的世界地圖海報 | **未確認** | **暫不附** |
 | `assets/ai-mural.jpg`、`assets/ai-sign.jpg` | AI 中心的牆面與海報 | **未確認** | **暫不附** |
-| `docs/campus-layout-check.png` | 底圖是 Google 衛星影像 | Google 條款，不可任意散布 | **不可** |
+| `docs/campus-layout-check.png` | 底圖是 Google 衛星影像 | Google 條款，不可任意散布 | **已從升級分支移除**，歷史紀錄仍有 |
 | `docs/compare/*.jpg` | 本專案的模型畫面 | 本專案；部分畫面看得到上列海報 | 海報授權確認後才可 |
 
 ## 只拿來參考，沒有放進專案

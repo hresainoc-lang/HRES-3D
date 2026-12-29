@@ -2,7 +2,7 @@
 # 打包公開版到 release/：只放執行需要的檔案。
 #   bash tools/release.sh            不附三張授權未確認的圖（少了圖，畫面上那幾面海報就不掛）
 #   bash tools/release.sh --images   已取得授權後，連同圖片一起放
-# 不會放進去的：docs/（含 Google 衛星底圖）、baseline/、compare.html、test/、tools/
+# 不會放進去的：docs/、baseline/、compare.html、test/、tools/
 set -eu
 cd "$(dirname "$0")/.."
 [ -e release ] && { echo "release/ 已經存在，請先移走再執行"; exit 1; }

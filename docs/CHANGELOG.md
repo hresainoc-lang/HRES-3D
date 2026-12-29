@@ -27,4 +27,7 @@
 - `?q=low` 仍可用，等於 `?q=smooth`
 - `test/roads.test.js` 先挑出相關物件再檢查，條件不變，速度較快
 
+**移除**
+- `docs/campus-layout-check.png`（Google 衛星底圖，授權不允許公開散布）
+
 **沒有改**：後棟位置、前棟長度、樓層高（等老師確認）

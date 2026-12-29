@@ -48,7 +48,6 @@
 - `src/physics.js`：走路、上下樓梯、碰撞
 - `src/main.js`：畫面、操作、小地圖
 - `vendor/`：three.js，離線也能用
-- `docs/campus-layout-check.png`：配置核對圖。底圖是 Google 衛星影像，不可公開散布；是否移除待確認
 
 ## 已確認
 

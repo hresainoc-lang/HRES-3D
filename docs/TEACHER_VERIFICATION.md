@@ -4,7 +4,7 @@
 
 ## 需要決定
 
-1. **`docs/campus-layout-check.png` 要不要移除？** 底圖是 Google 衛星影像，而這個 GitHub 專案目前是**公開**的。刪檔之後，歷史紀錄裡仍然看得到；要完全清除得改寫歷史。我沒有動它。
+1. **要不要從 Git 歷史紀錄清除衛星底圖？** `docs/campus-layout-check.png`（底圖是 Google 衛星影像）已在 2026-12-29 從升級分支移除，但其他分支與歷史紀錄裡仍看得到。完全清除得改寫歷史，會影響所有已下載專案的人。
 2. **三張圖能不能公開使用？** `assets/world-map.jpg`（世界地圖海報）、`assets/ai-mural.jpg`、`assets/ai-sign.jpg`。確認前，公開版請用 `bash tools/release.sh` 打包，它不會附這三張。
 
 ## 需要量或拍
