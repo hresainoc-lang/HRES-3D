@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>和仁校園 3D｜新舊版本比較</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root { color-scheme: only light; --cream: #f3eee2; --ink: #26302e; --brick: #a5452f; --rule: #cfc8b8; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--cream); color: var(--ink); font: 16px/1.6 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; }
+main { max-width: 1360px; margin: 0 auto; padding: 20px 20px 48px; display: grid; gap: 20px; }
+h1 { font-size: 26px; margin: 0; line-height: 1.3; } h2 { font-size: 19px; margin: 0 0 8px; } p { margin: 0; max-width: 60em; }
+.row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+label { display: grid; gap: 2px; font-size: 14px; }
+button, select, .file { font: inherit; font-weight: 700; min-height: 44px; border: 1px solid var(--ink); border-radius: 6px; padding: 0 14px; background: #fff; color: var(--ink); cursor: pointer; }
+button.main { background: var(--brick); border-color: var(--brick); color: #fff; } button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; }
+.seg { display: flex; } .seg button { border-radius: 0; } .seg button:first-child { border-radius: 6px 0 0 6px; } .seg button:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+.seg button[aria-pressed=true] { background: var(--ink); color: var(--cream); }
+#stage { position: relative; background: var(--ink); border-radius: 6px; overflow: hidden; width: 100%; }
+#stage iframe { border: 0; transform-origin: 0 0; display: block; position: absolute; left: 0; top: 0; }
+#say { min-height: 1.6em; font-weight: 700; }
+.wipe { position: relative; width: 100%; overflow: hidden; border-radius: 6px; background: #ddd6c6; touch-action: pan-y; }
+.wipe img { display: block; width: 100%; } .wipe img + img { position: absolute; inset: 0; height: 100%; clip-path: inset(0 0 0 var(--cut, 50%)); }
+.wipe::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--cut, 50%); width: 2px; background: #fff; }
+.wipe span { position: absolute; bottom: 10px; background: var(--ink); color: var(--cream); padding: 2px 10px; border-radius: 4px; font-size: 14px; z-index: 1; } .wipe span.a { left: 10px; } .wipe span.b { right: 10px; }
+input[type=range] { width: 100%; accent-color: var(--brick); height: 32px; }
+.scroll { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 15px; } th, td { padding: 6px 10px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; } th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+.photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; } .photos img { width: 100%; border-radius: 6px; display: block; }
+.note { font-size: 14px; color: #5a625f; } [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>新舊版本比較</h1><p>兩個版本共用同一個位置與視角，一次只載入一個，所以測到的數字不會互相影響。</p></header>
+  <div class="row">
+    <div class="seg" role="group" aria-label="版本"><button id="old" aria-pressed="false">原始版本</button><button id="new" aria-pressed="true">新版</button></div>
+    <label>地點<select id="place"></select></label>
+    <label>畫質<select id="q"><option value="high">高畫質（原始版本的「精細」）</option><option value="low">流暢</option></select></label>
+    <label>畫面大小<select id="size"><option>1280×720</option><option>1920×1080</option><option>1366×768</option></select></label>
+    <button id="shoot">拍下兩版對照</button><button id="bench" class="main">測試兩版效能</button>
+  </div>
+  <p id="say" role="status" aria-live="polite"></p>
+  <div id="stage"></div>
+  <section id="shots" hidden><h2>改善前後</h2><div class="wipe" id="wipe"><img id="shotA" alt="原始版本的畫面"><img id="shotB" alt="新版的畫面"><span class="a">原始版本</span><span class="b">新版</span></div><input id="cut" type="range" min="0" max="100" value="50" aria-label="左右拖動比較"></section>
+  <section id="report" hidden><h2>實測數據</h2><p id="env" class="note"></p><div class="scroll"><table><thead><tr><th>地點</th><th>版本</th><th>FPS</th><th>最慢 1%</th><th>Frame Time</th><th>單格運算</th><th>Draw Calls</th><th>Triangles</th><th>幾何</th><th>貼圖</th><th>載入</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <p class="note">FPS 最高只到螢幕更新率；「單格運算」是連續畫 12 格的平均時間，不受更新率限制，比較適合看兩版差多少。測試時請讓這個分頁保持在最前面。</p><button id="copy">複製數據（JSON）</button></section>
+  <section><h2>跟照片對照</h2><p class="note">照片只在這台電腦上顯示，不會上傳。請避免選到學生可辨識的照片。</p>
+    <div class="row"><label>選一張照片<input id="photo" type="file" accept="image/*"></label><button id="grab">拍下目前的模型畫面</button></div><div class="photos"><img id="real" alt="你選的照片" hidden><img id="model" alt="目前的模型畫面" hidden></div></section>
+</main>
+<script type="module">
+import { summary, gpuName, num } from './src/perf.js';
+const $ = id => document.getElementById(id), stage = $('stage'), URLS = { old: './baseline/index.html', new: './index.html' }, NAMES = { old: '原始版本', new: '新版' };
+// [名稱, x, z, 朝向, 俯仰, 地板高]
+const VIEWS = [['校門口', -1, -29.5, Math.PI, 0.05, 0.05], ['川堂', -1, 1.5, Math.PI, 0.04, 0.95], ['中庭', -47.5, 12.4, -1.57, 0.08, 0.05], ['一般教室（前棟一樓）', -28.4, 0.4, 0.7, -0.05, 0.95], ['AI 中心', 60.6, -28.9, -1.84, 0.05, 0.05], ['籃球場', -48.4, 75.6, 0, 0, 0.05], ['操場', -22, 122, 0, 0.02, 0.05], ['兒童遊戲區', -17.8, 53, -1.7, 0, 0.05], ['羽球館', 56, 30, Math.PI / 2, 0.05, 0.05], ['仁愛路側的林蔭', 25, -26, 1.6, 0.1, 0.05]];
+VIEWS.forEach((v, i) => $('place').add(new Option(v[0], i)));
+let which = null, frame = null, busy = false, results = [];
+const wait = ms => new Promise(r => setTimeout(r, ms)), say = t => { $('say').textContent = t; };
+const frames = (win, n) => new Promise(r => { const f = () => --n < 0 ? r() : win.requestAnimationFrame(f); win.requestAnimationFrame(f); });
+const size = () => $('size').value.split('×').map(Number);
+function fit() { const [w, h] = size(), k = stage.clientWidth / w; stage.style.height = `${h * k}px`; if (frame) { frame.width = w; frame.height = h; frame.style.transform = `scale(${k})`; } }
+addEventListener('resize', fit);
+const pose = () => { const c = frame?.contentWindow.campus; return c ? { x: c.player.x, y: c.player.y, z: c.player.z, yaw: c.camera.rotation.y, pitch: c.camera.rotation.x } : null; };
+const put = p => { const c = frame.contentWindow.campus; c.goTo({ spawn: [p.x, p.z, p.yaw, p.y] }); c.look(p.yaw, p.pitch); };
+const spot = i => { const [, x, z, yaw, pitch, y] = VIEWS[i]; return { x, y, z, yaw, pitch }; };
+async function load(version, at) {
+  if (which === version && frame?.dataset.q === $('q').value) { put(at); return; }
+  say(`載入${NAMES[version]}…`); frame?.remove(); // 先移除舊的，才不會同時跑兩套場景
+  const [w, h] = size(); frame = document.createElement('iframe'); frame.title = NAMES[version]; frame.width = w; frame.height = h; frame.dataset.q = $('q').value; frame.src = `${URLS[version]}?q=${$('q').value}`; stage.append(frame); fit(); which = version;
+  for (const v of ['old', 'new']) $(v).setAttribute('aria-pressed', v === version);
+  const from = performance.now(); while (!frame.contentWindow?.campus) { if (performance.now() - from > 120000) throw new Error('載入太久'); await wait(50); }
+  frame.dataset.load = performance.now() - from; const doc = frame.contentDocument; doc.getElementById('play').click(); put(at); say('');
+}
+async function run(job) { if (busy) return; busy = true; for (const b of document.querySelectorAll('button, select')) b.disabled = true; try { await job(); } catch (e) { say(`沒有完成：${e.message}`); } finally { busy = false; for (const b of document.querySelectorAll('button, select')) b.disabled = false; } }
+const shot = () => { const c = frame.contentWindow.campus; c.draw(); return c.renderer.domElement.toDataURL('image/jpeg', 0.92); }; // 畫完立刻讀，不必另外保留畫面
+const swap = v => run(() => load(v, pose() ?? spot($('place').value)));
+$('old').onclick = () => swap('old'); $('new').onclick = () => swap('new');
+$('place').onchange = () => run(() => load(which, spot($('place').value))); $('q').onchange = () => swap(which); $('size').onchange = fit;
+$('shoot').onclick = () => run(async () => {
+  const at = pose(), out = {}; for (const v of which === 'old' ? ['old', 'new'] : ['new', 'old']) /* 從目前這版開始，少載入一次 */ { await load(v, at); await frames(frame.contentWindow, 20); out[v] = shot(); }
+  $('shotA').src = out.old; $('shotB').src = out.new; $('shots').hidden = false; say('已拍好，往下看對照。');
+});
+$('cut').oninput = () => $('wipe').style.setProperty('--cut', `${$('cut').value}%`);
+async function measure(i, seconds) {
+  const win = frame.contentWindow, c = win.campus, gl = c.renderer.getContext(), px = new Uint8Array(4); put(spot(i)); await wait(400); await frames(win, 25); // 等剔除與載入穩定
+  const times = []; let last = 0; const end = performance.now() + seconds * 1000; await new Promise(r => { const f = t => { if (last) times.push(t - last); last = t; performance.now() < end ? win.requestAnimationFrame(f) : r(); }; win.requestAnimationFrame(f); });
+  const { calls, triangles } = c.renderer.info.render, { geometries, textures } = c.renderer.info.memory;
+  const sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); c.draw(); sync(); let n = 0; const from = performance.now(); while (n < 3 || (n < 12 && performance.now() - from < 2000)) { c.draw(); sync(); n++; } /* 慢的電腦只畫 3 格 */ const cost = (performance.now() - from) / n;
+  return { place: VIEWS[i][0], version: which, ...summary(times), cost, calls, triangles, geometries, textures, loadMs: +frame.dataset.load, size: `${c.renderer.domElement.width}×${c.renderer.domElement.height}` };
+}
+async function bench(places, seconds) {
+  results = [];
+  for (const v of which === 'old' ? ['old', 'new'] : ['new', 'old']) { await load(v, spot(places[0])); await wait(1000); for (const i of places) { say(`測試${NAMES[v]}：${VIEWS[i][0]}`); results.push(await measure(i, seconds)); } }
+  const gl = frame.contentWindow.campus.renderer.getContext(); const env = { date: new Date().toISOString(), gpu: gpuName(gl), browser: navigator.userAgent, cores: navigator.hardwareConcurrency, dpr: devicePixelRatio, quality: $('q').value, size: results[0].size };
+  $('env').textContent = `${env.gpu}｜${env.size}｜${env.cores} 核心｜${env.browser}`; $('rows').replaceChildren(...places.flatMap(i => ['old', 'new'].map(v => results.find(r => r.place === VIEWS[i][0] && r.version === v))).map(r => { const tr = document.createElement('tr'); for (const t of [r.place, NAMES[r.version], r.fps.toFixed(1), r.low.toFixed(1), `${r.ms.toFixed(1)} ms`, `${r.cost.toFixed(1)} ms`, num(r.calls), num(r.triangles), num(r.geometries), num(r.textures), `${(r.loadMs / 1000).toFixed(1)} 秒`]) { const td = document.createElement('td'); td.textContent = t; tr.append(td); } return tr; }));
+  $('report').hidden = false; say('測完了，數據在下面。'); return { env, results };
+}
+$('bench').onclick = () => run(() => bench([0, 1, 2, 3, 4, 6], 3));
+$('copy').onclick = async () => { await navigator.clipboard.writeText(JSON.stringify(results, null, 1)); say('已複製。'); };
+$('photo').onchange = () => { const f = $('photo').files[0]; if (!f) return; URL.revokeObjectURL($('real').src); $('real').src = URL.createObjectURL(f); $('real').hidden = false; };
+$('grab').onclick = () => run(async () => { $('model').src = shot(); $('model').hidden = false; });
+window.compare = { load, bench, shot, spot, VIEWS, pose, frames: n => frames(frame.contentWindow, n) }; // 自動測試用
+fit(); run(() => load('new', spot(0)));
+</script>
+</body>
+</html>

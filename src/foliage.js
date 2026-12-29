@@ -79,7 +79,7 @@ export function createFoliage(look) {
 
 // ---- 玩家腳邊的立體草 ----
 export function createGrass(look, world, tints) {
-  const L = 17, COUNT = 9000, P = [], C = [], at = new Float32Array(COUNT * 3); let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const L = 17, COUNT = 16200, P = [], C = [], at = new Float32Array(COUNT * 3); let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   for (let i = 0; i < 6; i++) { const a = i * 1.05 + rnd(), h = 0.6 + rnd() * 0.4, r = 0.05 + rnd() * 0.03, x = Math.cos(a) * r, z = Math.sin(a) * r, w = 0.006, lean = 0.025 + rnd() * 0.03; // 一叢六片：頂點 y 是 0（根）或葉高比例
     P.push(x - z / r * w, 0, z + x / r * w, x + z / r * w, 0, z - x / r * w, x + Math.cos(a) * lean, h, z + Math.sin(a) * lean); C.push(...Array(6).fill(0.85), 1.5, 1.45, 1.2); }
   for (let i = 0; i < COUNT; i++) at.set([rnd() * L, rnd() * L, rnd()], i * 3);
@@ -87,5 +87,5 @@ export function createGrass(look, world, tints) {
   const map = new THREE.DataTexture(turfMap(world), TURF.nx, TURF.nz, THREE.RedFormat); map.unpackAlignment = 1; map.needsUpdate = true;
   const eye = new THREE.Vector2(), mesh = new THREE.Mesh(g, look.turf(map, TURF, L, eye, tints)); mesh.frustumCulled = false; mesh.receiveShadow = true;
   const data = map.image.data, near = (x, z) => { for (let a = -8; a <= 8; a += 2) for (let b = -8; b <= 8; b += 2) if (data[Math.floor((z + b - TURF.z0) / TURF.cell) * TURF.nx + Math.floor((x + a - TURF.x0) / TURF.cell)]) return true; return false; };
-  return { mesh, follow(x, y, z, on, fine) { mesh.visible = on && y > -0.5 && y < 2 && near(x, z); eye.set(x, z); g.instanceCount = fine ? COUNT : COUNT * 0.45 | 0; } };
+  return { mesh, follow(x, y, z, on, share) { mesh.visible = on && y > -0.5 && y < 2 && near(x, z); eye.set(x, z); g.instanceCount = Math.min(COUNT, 9000 * share | 0); } };
 }

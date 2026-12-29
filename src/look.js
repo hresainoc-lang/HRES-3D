@@ -18,7 +18,7 @@ const FINISHES = [
   [/^(terrazzo|granite|stageFloor)$/, [0.38, 0, 0.12, 0, 0.3, 0.05]],
   [/^(tile|facade(Pink)?|pinkTile|whiteTile|lilac|pink|block(White)?|moon)$/, [0.3, 0, 0.1, 0, 0, 0.12]],
   [/wood|oak|^(desk|tableTop|trunk|avFloor|avRiser|stage|deck|vinylWood|kraft)$/i, [0.5, 0, 0.1, 0.42, 0, 0.35]],
-  [/^(steel|shutter|blueMetal|blueRoof|gutter|gold|roofUnder|postGrey|rail)$/, [0.38, 0.35, 0.08, 0, 0, 0]],
+  [/^(steel|shutter|blueMetal|blueRoof|gymRoof|gutter|gold|roofUnder|postGrey|rail)$/, [0.38, 0.35, 0.08, 0, 0, 0]],
   [/^(grass|lawn|garden|fieldGreen|courtGreen|courtRed|track|fieldBlue|fieldPeach)$/, [0.95, 0, 0.35, 0, 0.18, 0.5]],
   [/^(asphalt|concrete|paving|paver|plaza|washed|gravel|pebble\w*|brick\w*|stoneGrey|stoneBeige|bandBrick|orangeBrick|step\w*|rock|grassBlock|ageStone|diamond|slab|roof|house\d|bld\w+)$/, [0.88, 0, 0.28, 0, 0.16, 0.5]],
   [/^avLilac$/, [0.95, 0, 0.04, 0, 0.1, 0.2]],
@@ -87,14 +87,15 @@ export function createLook(world, renderer) {
   // 室內：天光減弱，改由天花板的燈照亮（朝上的面亮、朝下的面靠地板反光）
   const LIGHT = `
     { vec3 gn = normalize(vNor) * (gl_FrontFacing ? 1.0 : -1.0); float sk = smoothstep(0.0, 0.95, skyAt(gn));
-      vec3 room = vec3(1.0, 0.975, 0.935) * (1.3 + 0.04 * gn.y + 0.07 * gn.x);
-      irradiance = baseLight * mix(room, vec3(1.0), sk);
+      vec3 room = vec3(1.0, 0.975, 0.935) * (1.17 + 0.18 * gn.y + 0.08 * gn.x + 0.05 * gn.z);
+      vec3 day = vec3(0.93, 0.98, 1.06) * 0.9 * smoothstep(0.02, 0.45, sk) * (1.0 - sk); // 窗邊、走廊邊透進來的天光
+      irradiance = baseLight * (mix(room, vec3(1.0), sk) + day * (0.55 + 0.45 * abs(gn.y)) * 0.45);
       #ifdef RE_IndirectSpecular
         radiance *= mix(vec3(0.3, 0.29, 0.27), vec3(0.8), sk);
       #endif
     }`;
   const chunk = (src, name, after) => src.replace(`#include <${name}>`, `#include <${name}>\n${after}`);
-  const relight = f => chunk(chunk(f, 'lights_fragment_begin', 'vec3 baseLight = irradiance;'), 'lights_fragment_maps', LIGHT); // 漫射只用天光，天空貼圖只負責反光
+  const relight = (f, known) => chunk(chunk(f, 'lights_fragment_begin', 'vec3 baseLight = irradiance;'), 'lights_fragment_maps', known ? LIGHT.replace('skyAt(gn)', 'gSky') : LIGHT); // 漫射只用天光，天空貼圖只負責反光
   // 只套用室內外光線（植物、牌子）
   function lit(mat) {
     mat.onBeforeCompile = s => {
@@ -115,6 +116,7 @@ export function createLook(world, renderer) {
         ${VERT_AT} vNor = aOut;`), 'defaultnormal_vertex', 'transformedNormal = normalize(normalMatrix * aOut);');
       let f = chunk(s.fragmentShader, 'common', FRAG);
       f = chunk(f, 'map_fragment', `{ vec2 t = vMapUv * 512.0; float m = 0.5 * log2(max(dot(dFdx(t), dFdx(t)), dot(dFdy(t), dFdy(t))) + 1e-6); diffuseColor.a *= 1.0 + 0.22 * clamp(m, 0.0, 6.0); }`); // 遠看縮小後葉子不會變稀疏
+      f = chunk(f, 'color_fragment', 'diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))), diffuseColor.rgb, 0.8) * 0.94;'); // 實際的葉色沒有那麼鮮
       f = chunk(f, 'normal_fragment_begin', 'normal = normalize(normalize(vNormal) + 0.35 * directionalLights[0].direction);');
       f = relight(f); f = chunk(f, 'lights_fragment_end', `
         reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * vec3(1.15, 1.1, 0.45) * pow(max(-dot(geometryViewDir, directionalLights[0].direction), 0.0), 2.0) * 0.28;`);
@@ -163,9 +165,10 @@ export function createLook(world, renderer) {
         #endif`);
       let f = chunk(s.fragmentShader, 'common', `${FRAG} varying vec3 vLoc; flat varying vec3 vSize; flat varying mat3 vRot;
         uniform sampler2D tGrain; uniform float uFine; ${many ? 'uniform highp sampler2D tFin; flat varying float vFin; varying float vBend; vec4 uTile, uMix; vec2 uVary; vec4 gFin; vec3 gBase;' : 'uniform vec4 uTile, uMix; uniform vec2 uVary;'}
-        vec3 gBump = vec3(0.0); float gGrout = 0.0, gWear = 0.0, gGlow = 1.0;`);
+        vec3 gBump = vec3(0.0); float gGrout = 0.0, gWear = 0.0, gGlow = 1.0, gSky = 0.0; // gSky：天光分布只查一次，雨痕與光線共用`);
       f = chunk(f, 'color_fragment', `${many ? `
         { int row = int(vFin + 0.5); uTile = texelFetch(tFin, ivec2(0, row), 0); uMix = texelFetch(tFin, ivec2(1, row), 0); gFin = texelFetch(tFin, ivec2(2, row), 0); uVary = vec2(gFin.x, step(5.0, gFin.w)); gBase = diffuseColor.rgb; }` : ''}
+        gSky = skyAt(normalize(vNor) * (gl_FrontFacing ? 1.0 : -1.0));
         vec3 an = abs(normalize(vNor)); bool flatY = an.y > 0.6, sideX = !flatY && an.x > an.z;
         vec2 m = flatY ? vPos.xz : sideX ? vPos.zy : vPos.xy; ${many ? 'if (vBend > 500.0 && !flatY) m.x = vBend - 1000.0;' : ''} vec2 uvw = m / uTile.xy, fw = max(fwidth(uvw), 1e-5);
         uvw.x += 0.5 * mod(floor(uvw.y), 2.0) * (uTile.z < 2.5 ? uTile.z : 0.0);
@@ -177,7 +180,7 @@ export function createLook(world, renderer) {
         float fade = 1.0 - smoothstep(0.3, 0.75, max(fw.x, fw.y)), rnd = fract(sin(dot(floor(uvw), vec2(12.99, 78.23))) * 43758.5) - 0.5;
         gGrout = max(ln.x, ln.y) * fade * step(0.05, abs(uTile.w));
         diffuseColor.rgb *= (1.0 - gGrout * uTile.w) * (1.0 - 0.2 * max(uTile.w, 0.0) * (1.0 - fade)) * (1.0 + rnd * uVary.x * fade);
-        vec2 nudge = vec2(0.0);
+        vec2 nudge = vec2(0.0); float wide = 0.5;
         if (uTile.z > 1.5 && uTile.z < 2.5) { // 樹籬與灌木：一片片大小、方向、深淺不一的葉子，葉間留暗縫
           float best = 9.0; vec2 pick = vec2(0.0), base = floor(uvw);
           for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
@@ -189,8 +192,8 @@ export function createLook(world, renderer) {
         }
         if (uTile.z > 6.5) {
           float k = mod(row_, 5.0), far = smoothstep(0.7, 1.7, fw.y), pick = fract(sin(dot(floor(uvw), vec2(41.3, 17.9))) * 9631.7), band = step(2.5, k);
-          vec3 tone = mix(mix(vec3(1.0), vec3(0.4, 0.42, 0.44), step(0.68, pick) * fade), mix(vec3(0.78, 2.3, 2.0), vec3(0.56, 1.7, 1.46), step(0.7, pick) * fade), band);
-          diffuseColor.rgb *= mix(tone, vec3(0.77, 1.32, 1.22), far);
+          vec3 tone = mix(mix(vec3(1.0), vec3(0.62, 0.62, 0.64), step(0.68, pick) * fade), mix(vec3(0.86, 1.72, 1.72), vec3(0.68, 1.36, 1.36), step(0.7, pick) * fade), band);
+          diffuseColor.rgb *= mix(tone, vec3(0.84, 1.19, 1.19), far);
         } else if (uTile.z > 2.5) {
           float mm = max(fwidth(m.x), fwidth(m.y)), clear = 1.0 - smoothstep(0.004, 0.016, mm); vec2 thin = 1.0 - smoothstep(vec2(0.007 / uTile.xy), vec2(0.007 / uTile.xy) + fw, edge); float seam = max(thin.x, thin.y);
           if (uTile.z < 3.5) { // 格柵燈：三排燈管，前面是一格一格的反光片
@@ -214,14 +217,27 @@ export function createLook(world, renderer) {
             vec2 L = flatY ? vSize.xz : sideX ? vSize.zy : vSize.xy; turn = uVary.y > 0.5 ? L.y > L.x : uTile.y > uTile.x;
             q = (turn ? m.yx : m) * vec2(0.22, 2.6) + (uVary.y > 0.5 ? vec2(0.0) : vec2(rnd * 7.0, rnd * 3.0));
           }
-          vec4 t = texture2D(tGrain, q), big = texture2D(tGrain, m * 0.11 + 0.37);
+          bool close_ = vViewPosition.z < 40.0; vec4 t = close_ ? texture2D(tGrain, q) : vec4(0.5), big = texture2D(tGrain, m * 0.11 + 0.37); wide = big.b;
           float near = (1.0 - smoothstep(14.0, 40.0, vViewPosition.z)) * smoothstep(0.08, 0.4, abs(dot(normalize(vNormal), normalize(vViewPosition)))); // 遠處與斜看時淡出，避免拉成條紋
-          diffuseColor.rgb *= 1.0 + (t.b - 0.5) * (uMix.x * 0.7 + uMix.y) * near + (big.b - 0.5) * uMix.x * (1.0 - smoothstep(35.0, 110.0, vViewPosition.z)) + (texture2D(tGrain, m * 3.7).a - 0.5) * uMix.z * near;
+          diffuseColor.rgb *= 1.0 + (t.b - 0.5) * (uMix.x * 0.7 + uMix.y) * near + (big.b - 0.5) * uMix.x * (1.0 - smoothstep(35.0, 110.0, vViewPosition.z)) + (close_ && uMix.z > 0.0 ? (texture2D(tGrain, m * 3.7).a - 0.5) * uMix.z * near : 0.0); // 40 公尺外看不見的細紋不取樣
           gWear = (t.b - 0.5) * 0.25;
           vec2 slope = (t.rg - 0.5) * uMix.w * near; if (uMix.y > 0.0) slope = turn ? vec2(slope.g, slope.r * 0.1) : vec2(slope.r * 0.1, slope.g);
           nudge = -slope;
           vec2 lip = smoothstep(vec2(0.09), vec2(0.02), edge) * sign(cell) * fade * step(0.05, uTile.w) * step(uTile.xy, vec2(50.0)); nudge += lip * 0.32; // 磚縫旁的倒角
         }
+        if (uFine > 0.5) { // 日曬雨淋：只發生在露天的面。地面有大片深淺，牆面有雨痕，牆腳有濺起的泥水
+          vec3 wn = normalize(vNor); float open_ = smoothstep(0.5, 0.95, gSky) * (1.0 - smoothstep(120.0, 260.0, vViewPosition.z));
+          if (open_ > 0.0 && flatY && wn.y > 0.0) {
+            float a = texture2D(tGrain, m * 0.0117 + 0.2).b, b = wide, rough_ = step(0.2, uMix.x);
+            float leafy = step(0.3, uMix.x) * step(diffuseColor.r * 1.04, diffuseColor.g) * step(diffuseColor.b * 1.35, diffuseColor.g);
+            diffuseColor.rgb *= 1.0 + open_ * ((a - 0.5) * 0.4 + (b - 0.5) * 0.26) * mix(0.3, 1.0, rough_);
+            diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(1.16, 1.0, 0.82), vec3(0.88, 0.98, 0.92), smoothstep(0.2, 0.75, a * 0.6 + b * 0.4)), leafy * open_); // 草地：乾的偏黃、濕的偏綠
+          } else if (open_ > 0.0 && !flatY && (vSize.y == 0.0 || (vSize.y > 0.35 && max(vSize.x, vSize.z) > 1.2))) {
+            float run = texture2D(tGrain, vec2(m.x * 0.47, m.y * 0.017 + 0.3)).b, spot = wide;
+            diffuseColor.rgb *= 1.0 - open_ * (0.2 * smoothstep(0.45, 0.95, run) * (0.4 + spot) + 0.3 * (1.0 - smoothstep(0.05, 0.4 + 0.8 * spot, vPos.y)));
+          }
+        }
+        ${color === 'glass' ? '{ float fr = 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))); diffuseColor.a = mix(diffuseColor.a, 0.86, fr * fr * fr); }' : '' /* 玻璃：斜看時映出天空，正看時透明 */}
         gBump = flatY ? vec3(nudge.x, 0.0, nudge.y) : sideX ? vec3(0.0, nudge.y, nudge.x) : vec3(nudge, 0.0);${many ? ' if (vBend > 500.0 && !flatY) { vec3 bn = normalize(vNor); gBump = vec3(bn.z * nudge.x, nudge.y, -bn.x * nudge.x); }' : ''}`);
       f = chunk(f, 'emissivemap_fragment', many ? 'totalEmissiveRadiance = gBase * (gFin.w - 10.0 * uVary.y) * gGlow;' : 'totalEmissiveRadiance *= gGlow;');
       if (many) f = chunk(f, 'metalnessmap_fragment', 'metalnessFactor = gFin.z;');
@@ -237,9 +253,9 @@ export function createLook(world, renderer) {
           }
           normal = normalize(normal + (viewMatrix * vec4(add, 0.0)).xyz);
         }`);
-      s.fragmentShader = relight(f);
+      s.fragmentShader = relight(f, true);
     };
-    mat.customProgramCacheKey = () => plain ? 'plain' : many ? 'uber' : 'surface';
+    mat.customProgramCacheKey = () => plain ? 'plain' : many ? 'uber' : color === 'glass' ? 'glass' : 'surface';
     return mat;
   }
   return { lit, leaf, turf, surface, uber, finish, tick: t => { shared.uTime.value = t; }, setFine: on => { shared.uFine.value = on ? 1 : 0; } };
@@ -247,26 +263,27 @@ export function createLook(world, renderer) {
 
 // ---- 後製：牆角與家具底下的暗影，再做色調壓縮 ----
 export function createPost(renderer, camera) {
+  let sampling = 4, shading = true;
   const quad = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)));
   quad.frustumCulled = false; const stage = new THREE.Scene(), cam = new THREE.Camera(); stage.add(quad);
   const depth = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType), target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: depth });
   const shade = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
   const vertexShader = 'varying vec2 uvS; void main() { uvS = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }';
-  const soft = shade.clone(), uniforms = { tSoft: { value: soft.texture }, lens: { value: new THREE.Vector2() }, tDepth: { value: depth }, tColor: { value: target.texture }, tAO: { value: shade.texture }, inv: { value: camera.projectionMatrixInverse }, px: { value: new THREE.Vector2() }, proj: { value: 1 } };
+  const soft = shade.clone(), uniforms = { tSoft: { value: soft.texture }, lens: { value: new THREE.Vector2() }, tDepth: { value: depth }, tColor: { value: target.texture }, tAO: { value: shade.texture }, inv: { value: camera.projectionMatrixInverse }, px: { value: new THREE.Vector2() }, proj: { value: 1 }, uAO: { value: 1 } };
   const VIEW = 'varying vec2 uvS; uniform highp sampler2D tDepth; uniform mat4 inv; uniform vec2 px; vec3 at(vec2 p) { p = (floor(p / px) + 0.5) * px; vec4 q = inv * vec4(vec3(p, texture2D(tDepth, p).r) * 2.0 - 1.0, 1.0); return q.xyz / q.w; }', DEEP = 'uniform vec2 lens; float deep(vec2 p) { return lens.y / (texture2D(tDepth, (floor(p / px) + 0.5) * px).r * 2.0 - 1.0 + lens.x); }'; // deep：直接由深度換算距離，不必整個矩陣乘一次
-  const ao = new THREE.ShaderMaterial({ uniforms, vertexShader, depthTest: false, depthWrite: false, fragmentShader: `${VIEW} uniform float proj;
+  const ao = new THREE.ShaderMaterial({ uniforms, defines: { TAPS: 12 }, vertexShader, depthTest: false, depthWrite: false, fragmentShader: `${VIEW} uniform float proj;
     void main() {
       vec2 o0 = uvS + px * 0.25; vec3 p = at(o0); if (-p.z > 120.0) { gl_FragColor = vec4(1.0); return; }
       vec3 l = p - at(o0 - vec2(px.x, 0.0)), r = at(o0 + vec2(px.x, 0.0)) - p, d = p - at(o0 - vec2(0.0, px.y)), u = at(o0 + vec2(0.0, px.y)) - p; // 取樣一律對齊像素中心，牆面才不會有條紋
       vec3 n = normalize(cross(abs(l.z) < abs(r.z) ? l : r, abs(d.z) < abs(u.z) ? d : u));
-      float R = max(0.55, -p.z * 0.035), turn = 6.2832 * fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584)))), sum = 0.0;
+      float R = max(0.65, -p.z * 0.035), turn = 6.2832 * fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584)))), sum = 0.0;
       float reach = min(0.5 * R * proj / -p.z, 0.16);
-      for (int i = 0; i < 12; i++) {
-        float k = (float(i) + 0.5) / 12.0, a = turn + float(i) * 2.39996; vec2 o = vec2(cos(a), sin(a)) * k * reach; o.x *= px.x / px.y;
+      for (int i = 0; i < TAPS; i++) {
+        float k = (float(i) + 0.5) / float(TAPS), a = turn + float(i) * 2.39996; vec2 o = vec2(cos(a), sin(a)) * k * reach; o.x *= px.x / px.y;
         vec3 v = at(o0 + o) - p; float dd = dot(v, v), c = dot(v, n) - 0.012 - 0.002 * -p.z;
         sum += max(c, 0.0) / (sqrt(dd) + 0.02) * max(0.0, 1.0 - dd / (R * R));
       }
-      gl_FragColor = vec4(vec3(clamp(1.0 - sum / 12.0 * 2.5, 0.0, 1.0)), 1.0);
+      gl_FragColor = vec4(vec3(clamp(1.0 - sum / float(TAPS) * 3.1, 0.0, 1.0)), 1.0);
     }` });
   // 暗影先在半解析度抹勻，最後放大時每個像素只要取四點
   const smooth = new THREE.ShaderMaterial({ uniforms, vertexShader, depthTest: false, depthWrite: false, fragmentShader: `${VIEW} ${DEEP} uniform sampler2D tAO;
@@ -275,10 +292,10 @@ export function createPost(renderer, camera) {
       for (int i = -2; i <= 1; i++) for (int j = -2; j <= 1; j++) { vec2 q = uvS + vec2(i, j) * s; float k = 1e-3 + max(0.0, 1.0 - abs(deep(q + px * 0.25) - z) / (0.06 + z * 0.02)); sum += texture2D(tAO, q).r * k; w += k; }
       gl_FragColor = vec4(vec3(sum / w), 1.0);
     }` });
-  const final = new THREE.ShaderMaterial({ uniforms, vertexShader, depthTest: false, depthWrite: false, fragmentShader: `${VIEW} ${DEEP} uniform sampler2D tColor, tSoft;
+  const final = new THREE.ShaderMaterial({ uniforms, vertexShader, depthTest: false, depthWrite: false, fragmentShader: `${VIEW} ${DEEP} uniform sampler2D tColor, tSoft; uniform float uAO;
     void main() {
       vec4 c = texture2D(tColor, uvS); float z = deep(uvS), a = 1.0;
-      if (z < 110.0) {
+      if (uAO > 0.5 && z < 110.0) {
         vec2 s = px * 2.0, g = uvS / s - 0.5, b = floor(g), f = fract(g); float sum = 0.0, w = 0.0;
         for (int i = 0; i < 4; i++) { vec2 o = vec2(i & 1, i >> 1), q = (b + o + 0.5) * s, m = mix(1.0 - f, f, o); float k = (m.x * m.y + 0.02) * (1e-3 + max(0.0, 1.0 - abs(deep(q + px * 0.25) - z) / (0.06 + z * 0.02))); sum += texture2D(tSoft, q).r * k; w += k; }
         a = mix(sum / w, 1.0, smoothstep(50.0, 110.0, z));
@@ -289,11 +306,12 @@ export function createPost(renderer, camera) {
     }` });
   const pass = (mat, out) => { quad.material = mat; renderer.setRenderTarget(out); renderer.render(stage, cam); };
   return {
-    size(w, h) { target.samples = w * h > 2.2e6 ? 2 : 4; target.setSize(w, h); // 解析度夠高時，邊緣平滑少取樣一點看不出差別
+    size(w, h) { const n = w * h > 5e6 ? Math.min(2, sampling) : sampling; if (target.samples !== n) { target.samples = n; target.dispose(); } target.setSize(w, h); // 解析度夠高時，邊緣平滑少取樣一點看不出差別
       for (const t of [shade, soft]) t.setSize(Math.ceil(w / 2), Math.ceil(h / 2)); uniforms.px.value.set(1 / w, 1 / h); },
+    tune({ msaa, ao: taps }) { sampling = msaa; shading = taps > 0; uniforms.uAO.value = shading ? 1 : 0; if (shading && ao.defines.TAPS !== taps) { ao.defines.TAPS = taps; ao.needsUpdate = true; } }, // 換畫質等級
     draw(scene) {
       renderer.setRenderTarget(target); renderer.render(scene, camera);
-      uniforms.proj.value = camera.projectionMatrix.elements[5]; { const e = camera.projectionMatrix.elements; uniforms.lens.value.set(e[10], e[14]); } pass(ao, shade); pass(smooth, soft); pass(final, null);
+      uniforms.proj.value = camera.projectionMatrix.elements[5]; { const e = camera.projectionMatrix.elements; uniforms.lens.value.set(e[10], e[14]); } if (shading) { pass(ao, shade); pass(smooth, soft); } pass(final, null);
     },
   };
 }
