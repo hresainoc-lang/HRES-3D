@@ -85,7 +85,7 @@ async function measure(i, seconds) {
   const win = frame.contentWindow, c = win.campus, gl = c.renderer.getContext(), px = new Uint8Array(4); put(spot(i)); await wait(400); await frames(win, 25); // 等剔除與載入穩定
   const times = []; let last = 0; const end = performance.now() + seconds * 1000; await new Promise(r => { const f = t => { if (last) times.push(t - last); last = t; performance.now() < end ? win.requestAnimationFrame(f) : r(); }; win.requestAnimationFrame(f); });
   const { calls, triangles } = c.renderer.info.render, { geometries, textures } = c.renderer.info.memory;
-  const sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); c.draw(); sync(); const n = 12, from = performance.now(); for (let k = 0; k < n; k++) { c.draw(); sync(); } const cost = (performance.now() - from) / n;
+  const sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); c.draw(); sync(); let n = 0; const from = performance.now(); while (n < 3 || (n < 12 && performance.now() - from < 2000)) { c.draw(); sync(); n++; } /* 慢的電腦只畫 3 格 */ const cost = (performance.now() - from) / n;
   return { place: VIEWS[i][0], version: which, ...summary(times), cost, calls, triangles, geometries, textures, loadMs: +frame.dataset.load, size: `${c.renderer.domElement.width}×${c.renderer.domElement.height}` };
 }
 async function bench(places, seconds) {

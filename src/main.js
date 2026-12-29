@@ -545,9 +545,9 @@ const plates = new Map(), drawn2d = new Map(), corner = new THREE.Matrix4(), tur
 const painted = new Map(), labels = []; // 小牌子離遠了、或人在牌子背面時就不畫
 for (const s of world.signs) {
   if (s.image) {
-    const map = new THREE.TextureLoader().load(s.image);
+    let mesh; const map = new THREE.TextureLoader().load(s.image, undefined, undefined, () => { mesh.visible = false; }); // 公開版可能不附這張圖（見 tools/release.sh），少了就不掛
     map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(s.w, s.h), look3d.lit(new THREE.MeshLambertMaterial({ map })));
+    mesh = new THREE.Mesh(new THREE.PlaneGeometry(s.w, s.h), look3d.lit(new THREE.MeshLambertMaterial({ map })));
     mesh.position.set(s.x, s.y, s.z); mesh.rotation.y = s.ry; scene.add(mesh);
     continue;
   }
@@ -902,6 +902,7 @@ await Promise.race([renderer.compileAsync(scene, camera).catch(() => {}), new Pr
 // 牌子與彩繪的貼圖趁空檔一張一張送進顯示卡，走到那裡時才不會頓一下
 let queueDone = false; const waiting = [...new Set((() => { const l = []; scene.traverse(o => l.push(o.material?.map)); return l; })().filter(t => t?.isCanvasTexture))];
 function prime() { if (!playing || !fine) return; const t = waiting.pop(); if (t) renderer.initTexture(t); else queueDone = true; }
+await stage('畫出第一格…', 0.95); draw(); { const gl = renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); } // 第一格最慢，畫完才讓人按「開始」，一進去才不會頓住
 $('loading').hidden = true; $('play').hidden = false; $('play').disabled = false; document.body.classList.remove('loading');
 window.campus = { ready: performance.now(), loadMs: performance.now() - began, scene, motion, setQuality, settings, applySettings, get level() { return level.id; }, get scale() { return speed.scale; }, culler, lift, doors: world.doors, useDoor, player, goTo, look: (y, p) => { yaw = y; pitch = p; eyeY = player.y; }, PLACES, renderer, camera, draw }; // 測試與除錯用
 requestAnimationFrame(frame);

@@ -87,8 +87,9 @@ export function createLook(world, renderer) {
   // 室內：天光減弱，改由天花板的燈照亮（朝上的面亮、朝下的面靠地板反光）
   const LIGHT = `
     { vec3 gn = normalize(vNor) * (gl_FrontFacing ? 1.0 : -1.0); float sk = smoothstep(0.0, 0.95, skyAt(gn));
-      vec3 room = vec3(1.0, 0.975, 0.935) * (1.3 + 0.04 * gn.y + 0.07 * gn.x);
-      irradiance = baseLight * mix(room, vec3(1.0), sk);
+      vec3 room = vec3(1.0, 0.975, 0.935) * (1.17 + 0.18 * gn.y + 0.08 * gn.x + 0.05 * gn.z);
+      vec3 day = vec3(0.93, 0.98, 1.06) * 0.9 * smoothstep(0.02, 0.45, sk) * (1.0 - sk); // 窗邊、走廊邊透進來的天光
+      irradiance = baseLight * (mix(room, vec3(1.0), sk) + day * (0.55 + 0.45 * abs(gn.y)) * 0.45);
       #ifdef RE_IndirectSpecular
         radiance *= mix(vec3(0.3, 0.29, 0.27), vec3(0.8), sk);
       #endif
@@ -275,14 +276,14 @@ export function createPost(renderer, camera) {
       vec2 o0 = uvS + px * 0.25; vec3 p = at(o0); if (-p.z > 120.0) { gl_FragColor = vec4(1.0); return; }
       vec3 l = p - at(o0 - vec2(px.x, 0.0)), r = at(o0 + vec2(px.x, 0.0)) - p, d = p - at(o0 - vec2(0.0, px.y)), u = at(o0 + vec2(0.0, px.y)) - p; // 取樣一律對齊像素中心，牆面才不會有條紋
       vec3 n = normalize(cross(abs(l.z) < abs(r.z) ? l : r, abs(d.z) < abs(u.z) ? d : u));
-      float R = max(0.55, -p.z * 0.035), turn = 6.2832 * fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584)))), sum = 0.0;
+      float R = max(0.65, -p.z * 0.035), turn = 6.2832 * fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584)))), sum = 0.0;
       float reach = min(0.5 * R * proj / -p.z, 0.16);
       for (int i = 0; i < TAPS; i++) {
         float k = (float(i) + 0.5) / float(TAPS), a = turn + float(i) * 2.39996; vec2 o = vec2(cos(a), sin(a)) * k * reach; o.x *= px.x / px.y;
         vec3 v = at(o0 + o) - p; float dd = dot(v, v), c = dot(v, n) - 0.012 - 0.002 * -p.z;
         sum += max(c, 0.0) / (sqrt(dd) + 0.02) * max(0.0, 1.0 - dd / (R * R));
       }
-      gl_FragColor = vec4(vec3(clamp(1.0 - sum / float(TAPS) * 2.5, 0.0, 1.0)), 1.0);
+      gl_FragColor = vec4(vec3(clamp(1.0 - sum / float(TAPS) * 3.1, 0.0, 1.0)), 1.0);
     }` });
   // 暗影先在半解析度抹勻，最後放大時每個像素只要取四點
   const smooth = new THREE.ShaderMaterial({ uniforms, vertexShader, depthTest: false, depthWrite: false, fragmentShader: `${VIEW} ${DEEP} uniform sampler2D tAO;
