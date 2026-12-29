@@ -3,13 +3,13 @@
 export const LIB = { x0: -12.3, x1: 13.1, z0: 28.4, doors: [30.2, 31] };
 
 export function buildLibrary(kit) {
-  const { y, box, flat, bar, beam, rod, block, signs, polys, arcs, lumps, arcPoints, fan3, monitor, door } = kit, { x0, x1, z0, doors } = LIB, N = Math.PI, E = N / 2;
+  const { solidPoly, y, box, flat, bar, beam, rod, block, signs, polys, arcs, lumps, arcPoints, fan3, monitor, door } = kit, { x0, x1, z0, doors } = LIB, N = Math.PI, E = N / 2;
   const CX = 0.4, CZ = 25.2, R = 17, Q = 0.475, W0 = -9.8, W1 = 10.5, CEIL = 2.95, arcZ = (x, r) => Math.abs(x - CX) < r * Math.sin(Q) ? CZ + Math.sqrt(r * r - (x - CX) ** 2) : 40;
   const edge = x => 36.7 - 1.15 * Math.sin((x + 9.4) / 18.8 * N * 2 - 0.5) - Math.max(0, Math.abs(x - CX) - 8) * 0.4; // 平台前緣的 S 形曲線
   const ribbon = (c, a, b, h0, h1, front, back, n = 48) => { for (let i = 0; i < n; i++) { const p = a + (b - a) * i / n, q = a + (b - a) * (i + 1) / n; polys.push({ color: c, points: [[p, front(p)], [q, front(q)], [q, back(q)], [p, back(p)]], y0: y + h0, y1: y + h1 }); } };
 
   // ---- 南端外殼：兩側牆、弧牆內側、樓板與屋頂 ----
-  box('slab', W0, W1, y - 0.3, y, 37, 40.2); polys.push({ color: 'slab', points: arcPoints(CX, CZ, R, -Q, Q), y0: y - 0.3, y1: y }); box('slab', W0, W1, y + 3.3, y + 3.6, 37, 40.2);
+  box('slab', W0, W1, y - 0.3, y, 37, 40.2); polys.push({ color: 'slab', points: arcPoints(CX, CZ, R, -Q, Q), y0: y - 0.3, y1: y }); solidPoly(arcPoints(CX, CZ, R, -Q, Q), y, y - 0.3); box('slab', W0, W1, y + 3.3, y + 3.6, 37, 40.2);
   for (const [a, b] of [[W0 - 2.9, W0], [W1, W1 + 3]]) box('whiteTile', a, b, y - 0.3, y + 4.5, 37, 40.2);
   const S0 = CX - R * Math.sin(Q), S1 = CX + R * Math.sin(Q); for (const [a, b] of [[W0, S0], [S1, W1]]) { box('whiteTile', a, b, y - 0.3, y + 4.5, 40, 40.2); flat('white', a, b, y, y + CEIL, 39.986, 40); }
   for (const x of [S0, S1]) box('whiteTile', x - 0.12, x + 0.12, y - 0.3, y + 3.6, 40.01, 40.36);
@@ -19,11 +19,12 @@ export function buildLibrary(kit) {
   // ---- 地板：紅褐木紋，中央灰色人字拼；平台高 0.3 ----
   flat('libWood', x0, x1, y, y + 0.012, z0, 37); flat('libWood', W0, W1, y, y + 0.012, 37, 38.2); flat('libGrey', -7.4, 6.2, y + 0.012, y + 0.018, 30.6, 35.2);
   for (let i = 0; i < 34; i++) for (let k = 0; k < 11; k++) for (const s of [-1, 1]) beam((i + k + (s > 0)) % 3 ? 'libGrey2' : 'libGrey3', [-7.2 + i * 0.4 + (s > 0 ? 0.2 : 0), y + 0.024 + (s > 0 ? 0.005 : 0), 30.85 + k * 0.41], [0.46, 0.008, 0.09], [0, s * 0.785, 0]);
-  ribbon('trunk', W0, W1, 0, 0.27, x => edge(x) + 0.02, x => arcZ(x, R - 0.05)); ribbon('libWood', W0, W1, 0.27, 0.3, edge, x => arcZ(x, R - 0.05));
+  const back = x => x < -7.2 || x > 7.9 ? 40.05 : arcZ(x, R - 0.05); // 弧形外牆只到這兩個位置，再過去是直牆
+  ribbon('trunk', W0, W1, 0, 0.27, x => edge(x) + 0.02, back); ribbon('libWood', W0, W1, 0.27, 0.3, edge, back);
   for (let x = W0; x < W1 - 0.01; x += 0.35) block(x, Math.min(W1, x + 0.35), Math.max(edge(x), edge(x + 0.35)), 41.6, y, 0.3);
 
   // ---- 天花板：藍色主天花板與橫梁；平台上方白色弧形天花；北側星空 ----
-  flat('libBlue', x0, x1, y + CEIL, y + CEIL + 0.05, z0, 37); ribbon('white', W0, W1, 2.62, 2.94, x => edge(x) - 0.75, x => arcZ(x, R - 0.05)); flat('libBlue', W0, W1, y + CEIL, y + CEIL + 0.04, 37, 40);
+  flat('libBlue', x0, x1, y + CEIL, y + CEIL + 0.05, z0, 37); ribbon('white', W0, W1, 2.62, 2.94, x => edge(x) - 0.75, back); flat('libBlue', W0, W1, y + CEIL, y + CEIL + 0.04, 37, 40);
   flat('libBlue', x0, x1, y + 2.62, y + CEIL, 32, 32.4); for (const x of [-6.4, 0, 6.4]) flat('libBlue', x - 0.18, x + 0.18, y + 2.7, y + CEIL, 32.4, 36);
   for (const x of [-9.4, -3.2, 3.2]) { fan3(x, y + CEIL, 34, x); fan3(x, y + CEIL, 30.9, x + 1); for (const s of [-1.5, 1.5]) for (const z of [33.2, 34.9]) rod('white', [x + s, y + CEIL - 0.05, z], [x + s, y + CEIL, z], 0.15, 0.13); flat('libBlue2', x - 1.52, x - 1.48, y + CEIL - 0.02, y + CEIL, 32.4, 36); }
   for (let i = 0; i < 9; i++) { const x = -9.5 + i * 1.9; flat('screen', x - 0.03, x + 0.03, y + 2.5, y + 2.62, 31.93, 31.99); beam('screen', [x, y + 2.46, 31.9], [0.08, 0.08, 0.16], [0.5, 0, 0]); } // 軌道燈
@@ -81,7 +82,7 @@ export function buildLibrary(kit) {
   // ---- 矮書櫃、圓弧台階座位、閱讀桌椅 ----
   const low = (a, b, z, h = 1.12) => { const n = Math.round((b - a) / 0.75); flat('white', a - 0.03, a, y, y + h + 0.03, z - 0.3, z + 0.3); flat('white', b, b + 0.03, y, y + h + 0.03, z - 0.3, z + 0.3); cases(north(z), a, b, 0.05, h, n, 3, 0.29, 'shelfGrey', 'white'); cases(south(z), a, b, 0.05, h, n, 3, 0.29, 'shelfGrey', 'white'); block(a - 0.03, b + 0.03, z - 0.3, z + 0.3, y, h); };
   low(-11.2, -8.4, 32.6); low(-10.8, -8.6, 35.6); low(-5.9, -4.4, 31.5); low(-5.9, -4.4, 33.4);
-  for (const [r, h] of [[2, 0.5], [1.3, 0.7]]) { polys.push({ color: 'trunk', points: arcPoints(8.2, 38.6, r, E, N * 1.5), y0: y + (r > 1.5 ? 0.3 : 0.5), y1: y + h - 0.03 }, { color: 'libWood', points: arcPoints(8.2, 38.6, r, E, N * 1.5), y0: y + h - 0.03, y1: y + h }); block(8.2 - r * 0.7, 8.2 + r * 0.7, 38.6 - r * 0.7, 38.6, y, h); }
+  for (const [r, h] of [[2, 0.5], [1.3, 0.7]]) { polys.push({ color: 'trunk', points: arcPoints(8.2, 38.6, r, E, N * 1.5), y0: y + (r > 1.5 ? 0.3 : 0.5), y1: y + h - 0.03 }, { color: 'libWood', points: arcPoints(8.2, 38.6, r, E, N * 1.5), y0: y + h - 0.03, y1: y + h }); solidPoly(arcPoints(8.2, 38.6, r, E, N * 1.5), y + h, y); }
   for (const [x, z] of [[-1.8, 33.3], [2, 33.3]]) { rod('white', [x, y + 0.64, z], [x, y + 0.68, z], 0.62); rod('steel', [x, y, z], [x, y + 0.64, z], 0.05); rod('steel', [x, y + 0.012, z], [x, y + 0.04, z], 0.3); block(x - 0.45, x + 0.45, z - 0.45, z + 0.45, y, 0.68); for (let i = 0; i < 4; i++) { const q = i * E + 0.785, u = x + 0.95 * Math.cos(q), v = z + 0.95 * Math.sin(q); rod(['lime', 'orange', 'steelBlue', 'yellow'][i], [u, y + 0.02, v], [u, y + 0.4, v], 0.17, 0.19); } }
 
   // ---- 兩端的雙開玻璃門 ----

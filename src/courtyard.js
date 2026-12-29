@@ -13,7 +13,7 @@ export function buildCourtyard({ FLOOR0, FLOOR_H, SLAB, RAIL, BACK, box, beam, b
   for (const s of [0, 1]) { // 兩側草地、鐵收邊、卵石帶：靠前棟是白卵石，靠後棟是黑卵石
     const m = z => s ? F0 + B0 - z : z, pts = [[-57.7, 7.9], [-49.7, 7.9], [-48.9, 8.4], [-49.3, 9.4], [-51.4, 10.4], [-54, 10.7], [-57.7, 10.7]].map(([x, z]) => [x, m(z)]);
     polys.push({ color: 'garden', points: pts, y0: 0, y1: 0.07 });
-    pts.slice(0, 5).forEach((p, i) => { const q = pts[i + 1]; if (i < 5) bar('steel', [p[0], 0.05, p[1]], [q[0], 0.05, q[1]], 0.07); });
+    pts.slice(0, 5).forEach((p, i) => { const q = pts[i + 1]; if (i < 5) bar('steel', [p[0] + (i ? 0 : 0.012), 0.05, p[1]], [q[0], 0.05, q[1]], 0.07); });
     flat(s ? 'pebbleDark' : 'pebbleWhite', -57.9, -48.6, -0.1, 0.045, Math.min(m(F0 + 0.05), m(7.88)), Math.max(m(F0 + 0.05), m(7.88)));
     flat('maroon', -57.9, -49.9, 0, 0.3, Math.min(m(F0 + 0.02), m(F0 + 0.14)), Math.max(m(F0 + 0.02), m(F0 + 0.14)));
   }
@@ -118,9 +118,9 @@ export function buildCourtyard({ FLOOR0, FLOOR_H, SLAB, RAIL, BACK, box, beam, b
   {
     const z = F0 - 3; flat('white', -63, -62, y1, y1 + H, z, z + 0.03); flat('white', -60.6, -59.1, y1, y1 + H, z, z + 0.03); flat('white', -62, -60.6, y1 + 2.3, y1 + H, z, z + 0.03);
     signs.push({ mural: 'robot', x: -60.1, y: y1 + 1.05, z: z + 0.05, ry: 0, w: 0.9, h: 2.05 });
-    for (const x of [-62.5, -59.35]) { rod('steel', [x, y1 + 1.55, z + 0.03], [x, y1 + 1.55, z + 0.06], 0.23); rod('window', [x, y1 + 1.55, z + 0.06], [x, y1 + 1.55, z + 0.066], 0.2); box('white', x - 0.4, x + 0.25, y1 + 0.72, y1 + 0.86, z + 0.03, z + 0.5); for (const q of [-0.2, 0.05]) flat('steel', x + q, x + q + 0.03, y1 + 0.86, y1 + 1.02, z + 0.08, z + 0.2); }
+    for (const x of [-61.92, -59.35]) { rod('steel', [x, y1 + 1.55, z + 0.03], [x, y1 + 1.55, z + 0.06], 0.23); rod('window', [x, y1 + 1.55, z + 0.06], [x, y1 + 1.55, z + 0.066], 0.2); box('white', x - 0.4, x + 0.25, y1 + 0.72, y1 + 0.86, z + 0.03, z + 0.5); for (const q of [-0.2, 0.05]) flat('steel', x + q, x + q + 0.03, y1 + 0.86, y1 + 1.02, z + 0.08, z + 0.2); }
   }
-  trough(-62.45, -61.6, B0 + 3, -1, 0.7); trough(-60, -58.6, B0 + 3, -1, 0.7); flat('steel', -61.6, -59.95, y1 + 2.3, y1 + 2.85, B0 + 2.93, B0 + 2.99); flat('mint', -59.7, -58.9, y1 + 1.1, y1 + 1.75, B0 + 2.96, B0 + 3.045);
+  trough(-62.33, -61.6, B0 + 3, -1, 0.7); trough(-60, -58.6, B0 + 3, -1, 0.7); flat('steel', -61.6, -59.95, y1 + 2.3, y1 + 2.85, B0 + 2.93, B0 + 2.99); flat('mint', -59.7, -58.9, y1 + 1.1, y1 + 1.75, B0 + 2.96, B0 + 3.045);
 
   // ---- 西側外牆：白磁磚、成對小窗、三座往車道的樓梯 ----
   const skin = (x, z0, z1, a, b) => flat('whiteTile', x - 0.06, x + 0.01, a, b, z0, z1);
@@ -131,7 +131,7 @@ export function buildCourtyard({ FLOOR0, FLOOR_H, SLAB, RAIL, BACK, box, beam, b
   for (const z of [-4.8, -3.2, 0.6, 2]) for (const y of [y1, y2, r2]) win(-63, z, y); for (const z of [22.3, 23.7, 26, 27.4]) for (const y of [y1, y2]) win(-62.5, z, y);
   const stairs = (z0, z1) => {
     for (let i = 0; i < 5; i++) box('stepGrey', X0 - (i + 1) * 0.32, X0 - i * 0.32, 0, 0.75 - i * 0.15, z0, z1);
-    for (const z of [z0 - 0.2, z1]) { polys.push({ color: 'whiteTile', points: [[X0, z], [X0, z + 0.2], [X0 - 1.8, z + 0.2], [X0 - 1.8, z]], y0: 0, y1: [y1 + 0.85, y1 + 0.85, 0.85, 0.85] }); beam('concrete', [X0 - 0.9, (y1 + 1.7) / 2 + 0.03, z + 0.1], [Math.hypot(1.8, y1) + 0.02, 0.08, 0.28], [0, 0, Math.atan2(y1, 1.8)]); blocker(X0 - 1.8, X0, z, z + 0.2, y1 + 0.85); }
+    for (const z of [z0 - 0.2, z1]) { polys.push({ color: 'whiteTile', points: [[X0, z], [X0, z + 0.2], [X0 - 1.8, z + 0.2], [X0 - 1.8, z]], y0: 0, y1: [y1 + 0.85, y1 + 0.85, 0.85, 0.85] }); beam('concrete', [X0 - 0.9, (y1 + 1.7) / 2 + 0.03, z + 0.1], [Math.hypot(1.8, y1) - 0.06, 0.08, 0.28], [0, 0, Math.atan2(y1, 1.8)]); blocker(X0 - 1.8, X0, z, z + 0.2, y1 + 0.85); }
   };
   stairs(F0 + 0.4, 9.2); stairs(B0 + 0.35, B0 + 2.9); stairs(BACK.south + 0.25, BACK.outer - 0.25);
   { const z = BACK.south + 0.5; for (const [a, b] of [[[-62.73, 6.6, z], [-62.73, 3.7, z]], [[-62.73, 3.7, z], [-62.3, 3.4, z]]]) rod('steel', a, b, 0.17); } // 排煙管

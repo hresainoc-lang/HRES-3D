@@ -61,7 +61,7 @@ export function buildEastEnd({ FLOOR0, FLOOR_H, RAIL, box, beam, bar, rod, rods,
   prism('concrete', X, OUT, TURN, Z0, [MID, MID, FLOOR0, FLOOR0]); prism('concrete', X, OUT + 0.2, BACKZ, TURN, MID); prism('concrete', OUT + 0.2, END - 0.012, BACKZ, TURN - 0.012, [MID, 0.01, 0.01, MID]);
   for (let i = 0; i < 16; i++) { const a = TURN + (Z0 - TURN) * i / 16; hit(X, OUT, a, a + (Z0 - TURN) / 16, h1(a + (Z0 - TURN) / 16)); const b = OUT + 0.2 + (END - OUT - 0.2) * i / 16; hit(b, b + (END - OUT - 0.2) / 16, BACKZ, TURN, h2(b)); } hit(X, OUT + 0.2, BACKZ, TURN, MID);
   prism('ageStone', OUT, OUT + 0.2, TURN, S0 - 0.2, [MID + W, MID + W, HI, HI]); prism('ageStone', OUT, OUT + 0.2, TURN - 0.2, TURN, MID + W); // 沿牆那一段的外側矮牆
-  for (const z of [TURN - 0.2, BACKZ - 0.2]) prism('ageStone', z < -5 ? X : OUT + 0.2, END, z, z + 0.2, z < -5 ? [MID + W, W - 0.1, W - 0.1, MID + W] : [MID + W, W - 0.1, W - 0.1, MID + W]);
+  for (const z of [TURN - 0.2, BACKZ - 0.2]) prism('ageStone', z < -6 ? X : OUT + 0.2, END, z, z + 0.2, [MID + W, W - 0.1, W - 0.1, MID + W]);
   hit(OUT, OUT + 0.2, TURN - 0.2, S0, 1.5); hit(OUT + 0.2, END, TURN - 0.2, TURN, 0.95); hit(X, END, BACKZ - 0.2, BACKZ, 0.95);
   lines('z', OUT + 0.2, 1, TURN, S0 - 0.2, z => MID + W + (HI - MID - W) * (z - TURN) / (S0 - 0.2 - TURN)); lines('x', TURN, 1, OUT + 0.25, END, x => MID + W + (W - 0.1 - MID - W) * (x - OUT) / (END - OUT));
   prism('ageStone', X + 0.06, X + 0.16, TURN, 3.6, [MID + 0.9, MID + 0.9, HI - 0.08, HI - 0.08]); hit(X, X + 0.16, TURN, 3.6, 1.5); // 坡道內側靠牆的矮牆，雙層扶手從平台一路接下去
@@ -69,7 +69,7 @@ export function buildEastEnd({ FLOOR0, FLOOR_H, RAIL, box, beam, bar, rod, rods,
   for (const h of [0.83, 0.65]) for (const t of [0.06, 0.5, 0.94]) rod('stainless', [X + 0.12, FLOOR0 + h + (MID - FLOOR0) * t, 3.5 + (TURN - 3.3) * t], [X + 0.25, FLOOR0 + h + (MID - FLOOR0) * t, 3.5 + (TURN - 3.3) * t], 0.015);
   for (const h of [0.72, 0.54]) rod('stainless', [OUT + 0.6, MID + h - 0.05, BACKZ + 0.09], [END - 0.1, h, BACKZ + 0.09], 0.02); rod('stainless', [END - 0.1, 0.54, BACKZ + 0.09], [END - 0.1, 0.72, BACKZ + 0.09], 0.02);
   for (const h of [0.72, 0.54]) for (const t of [0.08, 0.92]) { const x = OUT + 0.6 + (END - OUT - 0.7) * t, y = MID - 0.05 + h + (0.05 - MID) * t; rod('stainless', [x, y, BACKZ - 0.03], [x, y, BACKZ + 0.09], 0.015); }
-  for (const h of [0.85, 0.65]) rod('stainless', [OUT - 0.08, MID + h, TURN], [OUT - 0.08, FLOOR0 + h, Z0 - 0.3], 0.02);
+  for (const h of [0.85, 0.65]) { rod('stainless', [OUT - 0.08, MID + h, TURN], [OUT - 0.08, FLOOR0 + h, Z0 - 0.3], 0.02); for (const t of [0.06, 0.5, 0.94]) { const y = MID + h + (FLOOR0 - MID) * t, z = TURN + (Z0 - 0.3 - TURN) * t; rod('stainless', [OUT - 0.08, y, z], [OUT + 0.03, y, z], 0.012); } }
 
   // ---- 鋪面：紅灰磚、植草磚、水溝蓋 ----
   paint('stepGrey', X, 69.5, S1 + 0.2, 7.6, 2); sheet(polys, 'stepGrey', [[X, -7.9], ...EAST_BEND, [70.4, 13.18], [69.5, 13.18], [69.5, TURN + 0.1], [END, TURN + 0.1], [END, BACKZ - 0.2], [X, BACKZ - 0.2]], 0.05); // 沿著車道彎過去的水泥走道
@@ -113,7 +113,7 @@ export function buildEastEnd({ FLOOR0, FLOOR_H, RAIL, box, beam, bar, rod, rods,
   flat('white', 56.9, 61.9, 0.75, 1.88, 6.53, 6.6);
   for (const y of [7.62, 11.22]) flat('teal', 16.4, X, y - 0.05, y + 0.03, 6.56, 6.72);
   for (const x of [57.7, 61.78]) for (const y of [4.75, 8.35]) { flat('orange', x - 0.18, x + 0.18, y - 0.35, y + 0.35, 6.56, 6.6); for (let i = 0; i < 6; i++) rod('leafFall', [x - 0.12 + (i % 3) * 0.12, y - 0.12 + (i / 3 | 0) * 0.24, 6.6], [x - 0.12 + (i % 3) * 0.12, y - 0.1 + (i / 3 | 0) * 0.24, 7.5 + (i * 5 % 4) * 0.12], 0.012); }
-  beam('sofa', [16.95, 1.12, 13.2], [1.3, 0.04, 12.6], [0, 0, -0.16]); for (let i = 0; i < 26; i++) beam('barrel', [16.95, 1.15, 7.1 + i * 0.49], [1.3, 0.03, 0.05], [0, 0, -0.16]); // 中棟外牆下的藍色浪板
+  box(null, 16.26, 17.62, 0.95, 1.25, 6.9, 19.5); beam('sofa', [16.95, 1.12, 13.2], [1.3, 0.04, 12.6], [0, 0, -0.16]); for (let i = 0; i < 26; i++) beam('barrel', [16.95, 1.15, 7.1 + i * 0.49], [1.3, 0.03, 0.05], [0, 0, -0.16]); // 中棟外牆下的藍色浪板
   // 車道上的標線與館外告示
   for (const [x0, x1, z0, z1] of [[33, 39.5, 15.1, 16.4], [55.5, 60.5, 17.3, 18.5]]) { for (const z of [z0, z1]) paint('line', x0, x1, z - 0.04, z + 0.04, 2.4); for (const x of [x0, x1]) paint('line', x - 0.04, x + 0.04, z0, z1, 2.4); }
   flat('white', 57, 57.8, 1.15, 2.95, 19.85, 19.89); flat('sofa', 57, 57.8, 2.72, 2.95, 19.83, 19.85); flat('sofa', 57, 57.8, 1.15, 1.22, 19.83, 19.85); for (let i = 0; i < 14; i++) flat('steelBlue', 57.08, 57.72 - (i * 7 % 5) * 0.05, 2.58 - i * 0.095, 2.61 - i * 0.095, 19.84, 19.85);
@@ -131,6 +131,6 @@ export function buildEastEnd({ FLOOR0, FLOOR_H, RAIL, box, beam, bar, rod, rods,
 
   // ---- 車道東側：掃成一堆的枯棕櫚葉 ----
   for (let i = 0; i < 90; i++) { const a = i * 2.4, r = 0.2 + (i * 0.37 % 1), h = 0.55 - r * 0.38 + (i % 4) * 0.05, L = 0.8 + (i % 5) * 0.16, q = 0.5 + ((i * 0.618) % 1 - 0.5) * 1.1; bar(['kraft', 'carton', 'brown', 'steelCream'][i % 4], [79.4 + Math.cos(a) * r - Math.cos(q) * L, h * 0.35 - 0.06, -5.2 + Math.sin(a) * r * 0.8 - Math.sin(q) * L], [79.4 + Math.cos(a) * r + Math.cos(q) * L * 0.8, h, -5.2 + Math.sin(a) * r * 0.8 + Math.sin(q) * L * 0.8], 0.02 + (i % 3) * 0.012); }
-  lumps.push({ color: 'brown', at: [79.4, 0.05, -5.2], size: [1.4, 0.34, 0.8], rot: -0.5 }); hit(78.6, 80.2, -5.8, -4.6, 0.4);
+  lumps.push({ color: 'brown', at: [79.4, 0.05, -5.2], size: [1.4, 0.34, 0.8], rot: -0.5 }); hit(78.3, 80.5, -5.6, -4.8, 0.3); hit(78.8, 80, -5.9, -4.5, 0.3);
   for (let i = 0; i < 40; i++) { const x = 77.2 + (i * 1.93 % 3.4), z = -7 + (i * 1.37 % 6), k = 0.06; flat('leafFall', x, x + k * 1.6, -0.03, -0.016, z, z + k); }
 }

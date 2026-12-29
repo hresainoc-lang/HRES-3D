@@ -6,7 +6,7 @@ import { buildLibrary } from './library.js';
 import { PRESUMED, buildPresumed } from './presumed.js';
 export const CUSTOM = ['教師辦公室', '教務處', '學務處', '總務處', '輔導室', '人事室', '主計室', '資科程創教室', '積木教室', '幼兒教室', '視聽教室', '圖書館', ...PRESUMED]; // 這些房間不用通用擺設
 
-export function buildRooms({ door, beams, rods, lumps, FLOOR0, FLOOR_H, SLAB, RAIL, BACK, box, beam, bar, rod, boxes, signs, polys, arcs, arcPoints }) {
+export function buildRooms({ solidPoly, door, beams, rods, lumps, FLOOR0, FLOOR_H, SLAB, RAIL, BACK, box, beam, bar, rod, boxes, signs, polys, arcs, arcPoints }) {
   const y1 = FLOOR0, y2 = FLOOR0 + FLOOR_H, H = FLOOR_H - SLAB;
   const block = (x0, x1, z0, z1, y, h) => boxes.push({ color: null, solid: true, x0, x1, y0: y, y1: y + h, z0, z1 });
   const flat = (c, ...v) => box(c, ...v, false);
@@ -120,7 +120,7 @@ export function buildRooms({ door, beams, rods, lumps, FLOOR0, FLOOR_H, SLAB, RA
     box('mural', 5.85, 6.25, y, y + 0.28, 15.6, 15.92); text('Double A', 6.256, y + 0.14, 15.76, E, 0.3, 0.2, '#3f8fd0', '#ffffff');
   }
 
-  const y3 = y2 + FLOOR_H; buildAuditorium({ door, y: y3, box, flat, beam, bar, rod, block, text, signs, polys }); buildLibrary({ door, y: y3, box, flat, beam, bar, rod, block, signs, polys, arcs, lumps, arcPoints, fan3, monitor });
+  const y3 = y2 + FLOOR_H; buildAuditorium({ door, y: y3, box, flat, beam, bar, rod, block, text, signs, polys }); buildLibrary({ solidPoly, door, y: y3, box, flat, beam, bar, rod, block, signs, polys, arcs, lumps, arcPoints, fan3, monitor });
   buildPresumed({ y1, y2, y3, box, flat, rod, block, text, desk, officeChair, monitor, papers, carton, fileCabinet, fan5 });
   buildKinder({ y: y1, box, flat, beam, bar, rod, block, text, lumps, signs, fan5, tube, room: { x0: -54, x1: -45.45, z0: 21.6, z1: 29.2 } });
   buildOffice({ door, y: y1, H, box, flat, beam, bar, rod, block, at, text, lumps, signs, desk, officeChair, monitor, papers, carton, fileCabinet, fan5 });
@@ -181,7 +181,7 @@ export function buildRooms({ door, beams, rods, lumps, FLOOR0, FLOOR_H, SLAB, RA
     rod('brickRed', [-2, y + 0.78, 32.22], [-2, y + 1.1, 32.22], 0.2, 0.15);
 
     // 室內：灰白大地磚、兩端白磁磚牆
-    flat('floorWhite', W0, W1, y, y + 0.012, 32.7, 40); polys.push({ color: 'slab', points: arcPoints(CX, CZ, R, -Q, Q), y0: y - 0.3, y1: y }, { color: 'floorWhite', points: arcPoints(CX, CZ, R - 0.1, -Q, Q), y0: y, y1: y + 0.011 });
+    flat('floorWhite', W0, W1, y, y + 0.012, 32.7, 40); polys.push({ color: 'slab', points: arcPoints(CX, CZ, R, -Q, Q), y0: y - 0.3, y1: y }, { color: 'floorWhite', points: arcPoints(CX, CZ, R - 0.1, -Q, Q), y0: y, y1: y + 0.011 }); solidPoly(arcPoints(CX, CZ, R, -Q, Q), y, y - 0.3);
     flat('white', W0, W1, y + 3.2, y + 3.29, 32.7, 40); polys.push({ color: 'white', points: arcPoints(CX, CZ, R, -Q, Q), y0: y + 3.15, y1: y + 3.28 });
     for (const [a, b] of [[W0 - 0.2, W0], [W1, W1 + 0.2]]) box('whiteTile', a, b, y, y + H, 32.7, 40.2);
     flat('maroon', W0, D0, y, y + 0.1, Z + 0.2, Z + 0.215); flat('maroon', D1, W1, y, y + 0.1, Z + 0.2, Z + 0.215);
@@ -286,7 +286,7 @@ export function buildRooms({ door, beams, rods, lumps, FLOOR0, FLOOR_H, SLAB, RA
     const n = 10; for (let i = 0; i <= n; i++) { const x = A + (B - 0.4 - A) * i / n; box('whiteTile', x, x + 0.4, FLOOR0, y2 - SLAB, Z1 - 0.4, Z1); flat('white', x, x + 0.35, y2 + H - 0.35, y2 + H, Z0, Z1); }
     BACK.rooms.forEach(([a, b], i) => { // 每間教室外：冷氣、全熱交換機、方燈、課桌
       const x = b - 2.6; flat('white', x, x + 0.9, y2 + 2.45, y2 + 3.05, Z0 + 0.12, Z0 + 0.5); flat('dark', x + 0.08, x + 0.55, y2 + 2.5, y2 + 3, Z0 + 0.5, Z0 + 0.505); for (const q of [x + 0.1, x + 0.75]) bar('dark', [q, y2 + 2.425, Z0 - 0.02], [q, y2 + 2.425, Z0 + 0.45], 0.03);
-      const g = b - 5.2; flat('steel', g, g + 0.55, y2 + 2.35, y2 + 2.72, Z0 + 0.95, Z0 + 1.4); for (const q of [g + 0.05, g + 0.48]) flat('dark', q, q + 0.015, y2 + 2.72, y2 + H, Z0 + 1.15, Z0 + 1.165); flat('steel', g + 0.2, g + 0.36, y2 + 2.45, y2 + 2.61, Z0, Z0 + 0.95);
+      const g = b - 5.75; flat('steel', g, g + 0.55, y2 + 2.35, y2 + 2.72, Z0 + 0.95, Z0 + 1.4); for (const q of [g + 0.05, g + 0.48]) flat('dark', q, q + 0.015, y2 + 2.72, y2 + H, Z0 + 1.15, Z0 + 1.165); flat('steel', g + 0.2, g + 0.36, y2 + 2.45, y2 + 2.61, Z0, Z0 + 0.95);
       for (const m of [a + 2.4, b - 2.4]) flat('white', m - 0.25, m + 0.25, y2 + H - 0.08, y2 + H, Z0 + 1, Z0 + 1.5);
       box('pinkTile', (a + b) / 2 - 0.3, (a + b) / 2 + 0.3, y2, y2 + H, Z0, Z0 + 0.3);
       if (i !== 0) { box('desk', a + 1.2, a + 1.9, y2 + 0.68, y2 + 0.72, Z0 + 0.1, Z0 + 0.55); for (const q of [a + 1.22, a + 1.84]) flat('steel', q, q + 0.04, y2, y2 + 0.68, Z0 + 0.15, Z0 + 0.5); }

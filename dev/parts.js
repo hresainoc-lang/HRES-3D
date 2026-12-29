@@ -7,7 +7,7 @@ export function traced(build) {
   const push = Array.prototype.push, from = new WeakMap(), limit = Error.stackTraceLimit; let busy = false;
   Error.stackTraceLimit = 9;
   Array.prototype.push = function (...items) {
-    if (!busy) for (const it of items) if (it && typeof it === 'object' && !Array.isArray(it) && ('color' in it || 'text' in it || 'w' in it)) {
+    if (!busy) for (const it of items) if (it && !from.has(it) && typeof it === 'object' && !Array.isArray(it) && ('color' in it || 'text' in it || 'w' in it)) {
       busy = true;
       const lines = new Error().stack.split('\n').slice(2).map(l => /src\/([\w-]+\.js):(\d+)/.exec(l)).filter(Boolean).map(m => `${m[1]}:${m[2]}`);
       from.set(it, lines); busy = false;

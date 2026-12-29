@@ -129,7 +129,16 @@ export function validate({ world, parts, trees = [], place = () => '', only = nu
       const wide = Math.max(...s.filter((_, i) => i !== k)), deep = -gap(w, o); if (deep < 0.02) continue;
       const at = [0, 1, 2].map(i => i === k ? (w.min[i] + w.max[i]) / 2 : (Math.max(w.min[i], o.min[i]) + Math.min(w.max[i], o.max[i])) / 2); cut.set(`${o.id}|${w.id}`, { w, o, at, front, back, wide });
     } }, 0, seen);
-    stats.cuts = cut.size; for (const { w, o, at, front, back } of cut.values()) if (!joint(o, w)) report('穿模', 'warn', at, [o, w], `從牆或樓板的兩面各露出 ${(front * 100).toFixed(0)}、${(back * 100).toFixed(0)} 公分`, '縮短或移開，讓它停在牆面上');
+    const joints = {}; stats.cuts = cut.size; for (const { w, o, at, front, back } of cut.values()) { const why = joint(o, w); if (why) { joints[why] = (joints[why] ?? 0) + 1; continue; } report('穿模', 'warn', at, [o, w], `從牆或樓板的兩面各露出 ${(front * 100).toFixed(0)}、${(back * 100).toFixed(0)} 公分`, '縮短或移開，讓它停在牆面上'); }
+    stats.joints = joints;
+    return n;
+  });
+  // 8 柱子穿過家具或車輛
+  run('柱與物件', () => {
+    let n = 0; const post = p => { if (p.kind !== 'box' && p.kind !== 'rod') return false; const [x, y, z] = size(p); return y > 2 && x >= 0.15 && z >= 0.15 && x < 0.9 && z < 0.9; }, loose = p => { const s = size(p); return p.min[1] !== p.max[1] && s[1] < 2 && Math.min(...s) > 0.1 && Math.max(...s) < 5 && !/^(world|roads|basement|lift)\.js/.test(p.src); }, hit = new Map();
+    grid.pairs((a, b) => { for (const [c, o] of [[a, b], [b, a]]) { if (!post(c) || !loose(o)) continue; n++; if (gap(c, o) > -0.05 || (Math.min(...size(o)) < 0.36 && Math.max(...size(o)) > 2 && !o.src.startsWith('car')) || [0, 2].every(i => o.min[i] < c.min[i] && o.max[i] > c.max[i])) continue; // 梁與矮牆接在柱上、環抱柱子的防撞墊與圓檯都合理
+      const cy = c.max[1], s = size(o), t = size(c); if (o.min[1] < c.min[1] || o.max[1] > cy || (s[0] < t[0] + 0.12 && s[2] < t[2] + 0.12)) continue; hit.set(`${o.src}|${c.id}`, [o, c]); } }, 0, seen);
+    for (const [o, c] of hit.values()) report('穿模', 'warn', middle(o), [o, c], `柱子穿過物件 ${(-gap(o, c) * 100).toFixed(0)} 公分`, '把物件移到柱子之間');
     return n;
   });
   stats.ms = Date.now() - began;
@@ -137,8 +146,31 @@ export function validate({ world, parts, trees = [], place = () => '', only = nu
   return { issues, stats };
 }
 
-const LINE = /^(steel|stainless|dark|trunk|white|silver|pipe)/;
-function joint(o, w) { return false; }
+// 允許的接合。回傳規則名稱代表合理，null 代表要列出來。o：穿過去的構件，w：被穿過的牆或板
+export const JOINTS = {
+  地面: '構件的底部埋在地面鋪面裡',
+  柱與牆板: '柱、門柱、樓電梯塔貫穿矮牆、牆、樓板或遊具平台',
+  樓板與牆: '結構樓板、平台、屋頂板與牆相接',
+  地坪收邊: '地坪、防水層鋪到牆腳下方',
+  貼面收邊: '6 公分內的貼面、窗台、線板從牆的端頭或開口邊緣經過',
+  牆與牆: '兩道牆或女兒牆在轉角、丁字處相接',
+  同組構件: '同一座遊具、階梯的零件接在平台邊緣',
+  梁與牆: '梁架在牆頂或貼著樓板底',
+};
+export function joint(o, w) {
+  const s = size(o), t = size(w), flat = t[1] <= Math.min(t[0], t[2]), long = Math.max(s[0], s[2]), slim = Math.min(...s);
+  if (flat && w.max[1] < 0.145) return '地面';
+  if (o.color === w.color && o.src === w.src || (flat && o.src.split(':')[0] === w.src.split(':')[0] && [0, 2].some(i => Math.min(o.max[i], w.max[i]) - Math.max(o.min[i], w.min[i]) < 0.65))) return '同組構件';
+  if (s[1] > 5 || o.src.startsWith('lift') || (s[1] > 1 && s[1] > 1.2 * long && (flat || s[1] > 2.2 || (s[1] >= 1.1 && long < 0.55)))) return '柱與牆板';
+  if (flat && s[1] > 0.6 && slim < 0.25 && o.src.split(':')[0] === w.src.split(':')[0]) return '柱與牆板';
+  if (!flat && s[1] <= 0.95 && Math.min(s[0], s[2]) > 0.6 && s[1] >= 0.2) return '樓板與牆';
+  if (!flat && s[1] < 0.06 && Math.min(s[0], s[2]) > 0.2 && Math.abs(o.min[1] - w.min[1]) < 0.95 && o.max[1] - w.min[1] < 0.95) return '地坪收邊';
+  const k = t.indexOf(Math.min(...t)), rim = [0, 1, 2].some(i => i !== k && (Math.min(o.max[i], w.max[i]) - w.min[i] < 0.42 || w.max[i] - Math.max(o.min[i], w.min[i]) < 0.42));
+  if (slim < 0.075 && rim) return '貼面收邊';
+  if (o.kind === 'box' && slim >= 0.08 && slim <= 0.55 && s[1] > 0.8 && !flat && rim) return '牆與牆';
+  if (!flat && s[1] < 0.6 && long > 1.5 && w.max[1] - o.max[1] < 0.6) return '梁與牆';
+  return null;
+}
 
 // 兩個凸多邊形在平面上的交集：回傳面積與中心；太小或太窄就當作沒有
 function clip(P, Q, u, v) {

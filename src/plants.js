@@ -224,7 +224,7 @@ export function plantView(trees, kind, physics) {
   let best = null;
   for (const [x, z, , y = 0, k] of trees) if (k === kind && y < 1) for (const d of [far, far * 0.8, far * 0.6]) for (let i = 0; i < 16; i++) {
     const a = i * Math.PI / 8, sin = Math.sin(a), cos = Math.cos(a), px = x + sin * d, pz = z + cos * d, reach = d - (kind === 1 ? 5 : y ? 2.4 : 1);
-    let clear = 0; while (clear < reach && !physics.hits(px - sin * clear, 0.05, pz - cos * clear).length) clear += 0.5;
+    let clear = 0; while (clear < reach && !physics.hits(px - sin * clear, 0.36, pz - cos * clear).length) clear += 0.5;
     if (clear < reach || !clear) continue;
     const cover = trees.filter(([tx, tz, , ty, tk = 0]) => {
       if (ty || (tx === x && tz === z)) return false;

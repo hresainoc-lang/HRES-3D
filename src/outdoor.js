@@ -44,7 +44,7 @@ export function buildOutdoor(kit) {
   {
     const Z = 31.9, top = 33.4;
     box('granite', -19.4, -16.7, 0, FLOOR0, Z, top); for (let i = 1; i < 6; i++) { box('granite', -19.2, -16.7, 0, FLOOR0 - i * 0.15, top + (i - 1) * 0.36, top + i * 0.36); flat('sill', -19.2, -16.7, FLOOR0 - i * 0.15, FLOOR0 - i * 0.15 + 0.012, top + i * 0.36 - 0.05, top + i * 0.36); }
-    beam('whiteTile', [-19.32, 0.72, top + 0.95], [0.17, 0.7, 2.3], [0.42, 0, 0]); beam('concrete', [-19.32, 1.1, top + 0.95], [0.26, 0.08, 2.35], [0.42, 0, 0]);
+    box(null, -19.44, -19.2, 0, 1.5, top, top + 1); box(null, -19.44, -19.2, 0, 1.05, top + 1, top + 2); beam('whiteTile', [-19.32, 0.72, top + 0.95], [0.17, 0.7, 2.3], [0.42, 0, 0]); beam('concrete', [-19.32, 1.1, top + 0.95], [0.26, 0.08, 2.35], [0.42, 0, 0]);
     const x0 = -31.4, x1 = -19.4, L = x1 - x0, a = Math.atan2(FLOOR0, L), len = Math.hypot(L, FLOOR0); // 坡道往西下降
     for (let i = 0; i < 24; i++) box(null, x0 + i * L / 24, x0 + (i + 1) * L / 24, 0, FLOOR0 * (i + 0.9) / 24, Z + 0.25, top);
     beam('concrete', [(x0 + x1) / 2, FLOOR0 / 2 - 0.04, (Z + 0.25 + top) / 2], [len, 0.1, top - Z - 0.25], [0, 0, a]);
@@ -194,7 +194,7 @@ export function buildOutdoor(kit) {
       box('orangeBrick', ...X(4.05, 4.8), G, 3.4, 77.1, 77.85); box('granite', ...X(4.03, 4.82), 3.4, 5, 77.08, 77.87); // 前柱
       box('white', ...X(4.55, 4.75), G + 1.1, 5, B + 0.3, 77.1); box('granite', ...X(4.52, 4.76), G, G + 1.1, B + 0.3, 77.1); flat('cream', ...X(4.5, 4.52), G, G + 2.05, 74.5, 75.35); flat('steel', ...X(4.48, 4.5), G + 0.95, G + 1.02, 74.58, 74.66);
       for (let i = 0; i < 4; i++) box('granite', ...X(4.9, 6.2), 0, G - 0.2 * (i + 1), 78.3 + i * 0.36, 78.66 + i * 0.36); // 台階與外側斜坡
-      beam('granite', [C + s * 6.67, 0.42, 79.7], [0.9, 0.16, 3], [0.34, 0, 0]); blocker(...X(6.2, 7.1), 78.3, 80.9, 1.1);
+      beam('granite', [C + s * 6.67, 0.42, 79.7], [0.9, 0.16, 3], [0.34, 0, 0]); for (let i = 0; i < 9; i++) blocker(...X(6.2, 7.1), 78.3 + i * 0.3, 78.6 + i * 0.3, 0.95 - i * 0.106); // 碰撞順著斜面走
       const D = 6; for (let i = 0; i < D; i++) { const q0 = i / D * E, q1 = (i + 1) / D * E, A = q => [C + s * (4.75 + 0.55 * (1 - Math.cos(q))), 4.55 + 0.75 * Math.sin(q), 77.5]; const a = A(q0), b = A(q1); beam('white', [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 77.3], [0.06, Math.hypot(b[0] - a[0], b[1] - a[1]) + 0.04, 7.4], [0, 0, -s * Math.atan2(Math.abs(b[0] - a[0]), b[1] - a[1])]); } // 柱頂外張的弧面
       box('granite', ...X(4.85, 5.35), 5.25, 6.5, B, F + 0.1); flat('granite', ...X(4.75, 4.86), 4.95, 5.4, B, F + 0.1);
       for (let r = 0; r < 14; r++) for (let k = 0; k < 2; k++) flat('screen', ...X(3.62 + k * 0.4, 3.9 + k * 0.4), G + 0.1 + r * 0.24, G + 0.26 + r * 0.24, B + 0.3, B + 0.305); flat('concrete', ...X(3.52, 4.42), G, G + 3.5, B + 0.29, B + 0.3); // 花格磚

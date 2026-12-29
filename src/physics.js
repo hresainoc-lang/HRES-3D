@@ -14,13 +14,13 @@ export function createPhysics(boxes, pits = []) {
       grid.has(k) ? grid.get(k).push(b) : grid.set(k, [b]);
     }
   }
-  const hits = (x, y, z) => {
+  const hits = (x, y, z, tall = HEIGHT) => { // tall：驗證工具用來一次查出整根柱狀範圍
     const out = [];
     for (let i = cell(x - RADIUS); i <= cell(x + RADIUS); i++) for (let j = cell(z - RADIUS); j <= cell(z + RADIUS); j++) {
       for (const b of grid.get(i + ',' + j) ?? []) {
         if (b.off) continue; // 打開的門
         if (x + RADIUS > b.x0 && x - RADIUS < b.x1 && z + RADIUS > b.z0 && z - RADIUS < b.z1 &&
-          y + HEIGHT > b.y0 + EPS && y < b.y1 - EPS) out.push(b);
+          y + tall > b.y0 + EPS && y < b.y1 - EPS) out.push(b);
       }
     }
     return out;

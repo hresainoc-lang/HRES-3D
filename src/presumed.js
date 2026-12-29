@@ -29,7 +29,7 @@ export function buildPresumed({ y1, y2, y3, box, flat, rod, block, text, desk, o
     desk(-5.2, y, 10, E, 'white', 1.8, 0.9); officeChair(-6.1, y, 10, -E, 'screen'); monitor(-5.3, y + 0.75, 10.5, -E); papers(-5.1, y + 0.75, 9.5, 4, 1);
     shelf(x0 + 0.02, x0 + 0.4, 8, 12.2, y, 2.1, 5, 'e'); fileCabinet(-4.5, -1.4, z1 - 0.45, z1 - 0.02, y, 'n');
     sofa(5.2, y, 11.9, 2.1, 'n', 'trunk'); sofa(5.2, y, 9, 2.1, 's', 'trunk'); sofa(7.5, y, 10.4, 0.95, 'w', 'trunk'); table('greyWood', 5.2, y, 10.45, 1.3, 0.65, 0.42, 'dark');
-    for (const x of [1.8, 8.2]) { rod('step', [x, y, z1 - 0.5], [x, y + 0.4, z1 - 0.5], 0.16, 0.21); for (let i = 0; i < 5; i++) rod('hedge', [x, y + 0.35, z1 - 0.5], [x + 0.28 * Math.cos(i * 1.26), y + 1.15 + (i % 2) * 0.15, z1 - 0.5 + 0.28 * Math.sin(i * 1.26)], 0.03, 0.05); }
+    for (const x of [1.8, 8.2]) { box(null, x - 0.18, x + 0.18, y, y + 1.1, z1 - 0.68, z1 - 0.32); rod('step', [x, y, z1 - 0.5], [x, y + 0.4, z1 - 0.5], 0.16, 0.21); for (let i = 0; i < 5; i++) rod('hedge', [x, y + 0.35, z1 - 0.5], [x + 0.28 * Math.cos(i * 1.26), y + 1.15 + (i % 2) * 0.15, z1 - 0.5 + 0.28 * Math.sin(i * 1.26)], 0.03, 0.05); }
   }
   { // 校史室：沿牆展示櫃與中央玻璃展櫃
     const y = y2, x0 = 0.6, x1 = 13.1, z0 = 12.9, z1 = 20; base(y, x0, x1, z0, z1, 'oakFloor');
@@ -88,7 +88,7 @@ export function buildPresumed({ y1, y2, y3, box, flat, rod, block, text, desk, o
   }
   { // 幼兒休息室：木地板、一排排小床墊、棉被櫃
     const y = y1, x0 = -45.25, x1 = -36.7, z0 = 21.6, z1 = 29.2; base(y, x0, x1, z0, z1, 'oakFloor');
-    for (let r = 0; r < 2; r++) for (let i = 0; i < 7; i++) { const x = -43.9 + i * 0.95, z = 24.4 + r * 1.8; flat(['steelBlue', 'pinkTop', 'lightGreen'][(i + r) % 3], x - 0.36, x + 0.36, y + 0.012, y + 0.09, z - 0.65, z + 0.65); flat('white', x - 0.22, x + 0.22, y + 0.09, y + 0.15, z - 0.6, z - 0.32); }
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 7; i++) { const x = -43.9 + i * 0.95, z = 24.4 + r * 1.8; box(['steelBlue', 'pinkTop', 'lightGreen'][(i + r) % 3], x - 0.36, x + 0.36, y + 0.012, y + 0.09, z - 0.65, z + 0.65); flat('white', x - 0.22, x + 0.22, y + 0.09, y + 0.15, z - 0.6, z - 0.32); }
     shelf(x0 + 0.03, x0 + 0.45, 24, 28.6, y, 1.2, 3, 'e');
   }
 }
