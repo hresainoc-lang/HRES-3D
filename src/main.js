@@ -1,3 +1,4 @@
+import { outward, isConvex, windingOf } from './shape.js';
 import { cabin, FLOORS, LIFT, ride, tick } from './lift.js';
 import { doorAhead, leaf, pose, toggle } from './doors.js';
 import * as THREE from 'three';
@@ -241,15 +242,12 @@ for (const { color, a, b, ra, rb, ball } of world.rods) {
 for (const { color, x, z, r, from, to, y0, y1 } of world.arcs) {
   piece(new THREE.CylinderGeometry(r, r, y1 - y0, 32, 1, true, from, to - from), color, THREE.DoubleSide).place(new THREE.Matrix4().setPosition(x, (y0 + y1) / 2, z));
 }
-for (const { color, points, y0, y1, flat, seam } of world.polys) { // 凸多邊形：上下兩面加側面
-  const n = points.length, h = (v, i) => Array.isArray(v) ? v[i] : v, pos = [];
+for (const poly of world.polys) { // 多邊形：上下兩面加側面，先把順序統一成法線朝外
+  const { color, flat, seam } = poly, { points, y0, y1 } = outward(poly), n = points.length, h = (v, i) => Array.isArray(v) ? v[i] : v, pos = [];
   const lo = i => [points[i % n][0], h(y0, i % n), points[i % n][1]], hi = i => [points[i % n][0], h(y1, i % n), points[i % n][1]];
-  for (let i = 0; i < n; i++) {
-    if (flat) { if (i > 0 && i < n - 1) pos.push(...hi(0), ...hi(i), ...hi(i + 1)); continue; }
-    if (seam && i % 2) { if (i < n - 1) pos.push(...hi(0), ...hi(i), ...hi(i + 1), ...lo(0), ...lo(i + 1), ...lo(i)); continue; } // 同一面牆接續的兩端不畫，才不會有接縫線
-    if (i > 0 && i < n - 1) pos.push(...hi(0), ...hi(i), ...hi(i + 1), ...lo(0), ...lo(i + 1), ...lo(i));
-    pos.push(...lo(i), ...lo(i + 1), ...hi(i + 1), ...lo(i), ...hi(i + 1), ...hi(i));
-  }
+  const cap = isConvex(points) ? Array.from({ length: n - 2 }, (_, i) => [0, i + 1, i + 2]) : THREE.ShapeUtils.triangulateShape(points.map(p => new THREE.Vector2(...p)), []).map(t => windingOf(t.map(i => points[i])) > 0 ? t.reverse() : t); // 往內凹的要切成三角形，直接連成扇形會蓋出外框
+  for (const [i, j, k] of cap) { pos.push(...hi(i), ...hi(j), ...hi(k)); if (!flat) pos.push(...lo(i), ...lo(k), ...lo(j)); }
+  if (!flat) for (let i = 0; i < n; i++) if (!(seam && i % 2)) pos.push(...lo(i), ...lo(i + 1), ...hi(i + 1), ...lo(i), ...hi(i + 1), ...hi(i)); // 同一面牆接續的兩端不畫，才不會有接縫線
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.computeVertexNormals();
@@ -326,7 +324,7 @@ for (const t of world.tracks) {
   };
   ring(t.outer, t.inner, 'track', 0.05); ring(t.inner, t.inner - 0.75, 'fieldGreen', 0.045); // 內圈一道綠色邊帶
   const lanes = 6, w = (t.outer - t.inner) / lanes;
-  for (let i = 0; i <= lanes; i++) ring(t.inner + i * w + 0.03, t.inner + i * w - 0.03, 'line', 0.09);
+  for (let i = 0; i <= lanes; i++) ring(t.inner + i * w + 0.03, t.inner + i * w - 0.03, 'line', 0.063);
 }
 
 const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';

@@ -26,7 +26,7 @@ export function buildToilets({ y, box, rod, door, signs, rooms }) {
       const [m, n] = U(a0, a1), c = (m + n) / 2, F = z0 + 1.35;
       if (seat) { flat('white', c - 0.19, c + 0.19, y + 0.012, y + 0.4, z0 + 0.2, z0 + 0.72); flat('steelCream', c - 0.2, c + 0.2, y + 0.4, y + 0.43, z0 + 0.2, z0 + 0.74); box('white', c - 0.2, c + 0.2, y + 0.012, y + 0.8, z0 + 0.012, z0 + 0.2); }
       else { flat('white', c - 0.15, c + 0.15, y + 0.012, y + 0.035, z0 + 0.3, z0 + 0.95); flat('dark', c - 0.07, c + 0.07, y + 0.035, y + 0.038, z0 + 0.42, z0 + 0.88); flat('white', c - 0.15, c + 0.15, y + 0.035, y + 0.16, z0 + 0.3, z0 + 0.37); flat('steel', c - 0.02, c + 0.02, y + 0.16, y + 1, z0 + 0.012, z0 + 0.05); flat('steel', c - 0.05, c + 0.05, y + 0.95, y + 1.05, z0 + 0.012, z0 + 0.06); }
-      flat('dark', n - 0.2, n - 0.06, y + 0.75, y + 0.88, z0 + 0.6, z0 + 0.72); // 衛生紙架
+      flat('dark', n - 0.15, n - 0.01, y + 0.75, y + 0.88, z0 + 0.6, z0 + 0.72); // 衛生紙架
       box(tint, n - 0.0125, n + 0.0125, y + 0.12, y + 2, z0 + 0.012, F); flat('steel', m, n, y + 2, y + 2.03, F - 0.02, F + 0.02);
       for (const [p, q] of [[m, w0], [w1, n]]) box(tint, p, q, y + 0.12, y + 2, F - 0.0125, F + 0.0125);
       door({ x: w0 + 0.005, z: F, y: y + 0.1, w: w1 - w0 - 0.01, h: 1.88, dir: [1, 0], into: [0, -1], swing: 1.35, style: 'plain', open: seat });

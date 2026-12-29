@@ -44,7 +44,7 @@ export function buildAiCenter({ boxes, polys, signs, trees, rod, beam, bar, door
   // 地面：抿石子步道、入口磨石子、木紋地板、地面投影區
   plate('pebble', [[0.8, 0], [2.2, -2.2], [FRONT, -4], [BACK + 1.6, -10.4], [BACK + 3.2, 0], [BACK + 1.6, 10.4], [FRONT, 4], [2.2, 2.2]], -0.1, 0.03);
   plate('granite', [[FRONT, -W0], [11.8, -half(11.8)], [11.8, half(11.8)], [FRONT, W0]], 0, 0.045);
-  plate('vinylWood', [[11.8, -half(11.8)], [BACK, -W1], [BACK, W1], [11.8, half(11.8)]], 0, 0.045);
+  plate('vinylWood', [[11.8, -half(11.8)], [BACK - 0.02, -W1], [BACK - 0.02, W1], [11.8, half(11.8)]], 0, 0.045);
   B('floorWhite', 12, 17, 0.03, 0.06, -2.3, 2.3);
 
   // 兩側長牆：13 根藍白相間的板柱，中間 12 格窗
@@ -125,15 +125,15 @@ export function buildAiCenter({ boxes, polys, signs, trees, rod, beam, bar, door
   // 停車場側：世界地標大圖、長檯面、置物箱、一排桌子
   const M = side(1), wallAt = (s, a, d) => side(s).go(a, -d * s); // 距牆 d 公尺的位置
   M('white', 4.25 * BAY, 10.75 * BAY, 0.78, 3.02, -0.56, -0.52); M.sign(7.5 * BAY, 1.9, -0.575, 1, { image: 'assets/ai-mural.jpg', w: 6.5 * BAY, h: 6.5 * BAY * 372 / 1664 });
-  M.sign(3.15 * BAY, 2.15, -0.56, 1, { text: 'AI 與 AR 擴增實境\n英語科技學習中心', w: 1.9, h: 1.05, bg: '#39404c', fg: '#ffffff' });
+  M('white', 3.15 * BAY - 0.96, 3.15 * BAY + 0.96, 1.62, 2.68, -0.55, -0.42); M.sign(3.15 * BAY, 2.15, -0.56, 1, { text: 'AI 與 AR 擴增實境\n英語科技學習中心', w: 1.9, h: 1.05, bg: '#39404c', fg: '#ffffff' });
   M('white', 3.2 * BAY, 11 * BAY, 0.72, 0.77, -1.1, -0.56); for (let i = 0; i < 8; i++) M('steel', (3.3 + i * 1.09) * BAY, (3.3 + i * 1.09) * BAY + 0.05, 0.05, 0.72, -1.05, -0.62);
-  for (let i = 0; i < 9; i++) { const a = (3.5 + i * 0.82) * BAY; M(['mural', 'trunk', 'cyan'][i % 3], a, a + 0.6, 0.05, 0.45 + (i % 2) * 0.1, -0.98, -0.62); if (i % 3 !== 1) { M('paleBlue', a + 0.1, a + 0.5, 0.77, 1, -0.95, -0.65); M('cabinet', a + 0.08, a + 0.52, 1, 1.04, -0.97, -0.63); } else M('wood', a, a + 0.45, 0.77, 0.97, -0.95, -0.62); }
+  for (let i = 0; i < 9; i++) { const a = (3.5 + i * 0.82) * BAY; M(['mural', 'trunk', 'cyan'][i % 3], a, a + 0.6, 0.05, 0.45 + (i % 2) * 0.1, -0.98, -0.64); if (i % 3 !== 1) { M('paleBlue', a + 0.1, a + 0.5, 0.77, 1, -0.95, -0.65); M('cabinet', a + 0.08, a + 0.52, 1, 1.04, -0.97, -0.63); } else M('wood', a, a + 0.45, 0.77, 0.97, -0.95, -0.62); }
   wall(M.go(3.2 * BAY, -0.8), M.go(11 * BAY, -0.8), 0.77, 0.24);
   for (let i = 0; i < 11; i++) desk(...wallAt(1, (3.7 + i * 0.66) * BAY, 1.5), PHI, i);
   // 接待櫃臺：木紋弧形檯面
   const arc = [[9.35, 1.9], [9.5, 1.35], [9.95, 0.95], [10.5, 0.9], [10.95, 1.2], [11.15, 1.75], [11.2, 2.5]].map(([u, v]) => [u + 0.3, v + 0.35]), R = frame(0.3, 0.35, 0);
   arc.slice(1).forEach((q, i) => { const p = arc[i], L = Math.hypot(q[0] - p[0], q[1] - p[1]), F = frame(p[0], p[1], Math.atan2(q[1] - p[1], q[0] - p[0])); F('greyWood', -0.1, L + 0.1, 0.05, 0.72, -0.03, 0.03); F('greyWood', -0.14, L + 0.14, 0.72 + i * 0.0015, 0.77 + i * 0.0015, -0.3, 0.3); wall(p, q, 0.77, 0.2); });
-  R('screen', 10.6, 10.64, 0.85, 1.2, 1.7, 2.25); R('mural', 10.59, 10.6, 0.88, 1.17, 1.73, 2.22); R('greyWood', 10.4, 10.9, 0.68, 0.72, 1.5, 2.4); R('dark', 9.9, 10.35, 0.42, 0.48, 1.7, 2.15); R('dark', 9.88, 9.93, 0.55, 1.05, 1.72, 2.13); R('dark', 10.1, 10.15, 0.05, 0.42, 1.9, 1.95); R('white', 10.9, 11.25, 0.77, 1.02, 1.5, 1.9);
+  R('screen', 10.6, 10.64, 0.72, 1.2, 1.7, 2.25); R('mural', 10.59, 10.6, 0.88, 1.17, 1.73, 2.22); R('greyWood', 10.4, 10.9, 0.68, 0.72, 1.5, 2.4); R('dark', 9.9, 10.35, 0.42, 0.48, 1.7, 2.15); R('dark', 9.88, 9.93, 0.46, 1.05, 1.72, 2.13); R('dark', 10.1, 10.15, 0.05, 0.42, 1.9, 1.95); R('white', 10.9, 11.25, 0.77, 1.02, 1.5, 1.9);
   for (let i = 0; i < 4; i++) R('pinkRack', 9.75, 10.4, 0.15 + i * 0.17, 0.18 + i * 0.17, 0.5, 0.75); for (const u of [9.77, 10.36]) for (const v of [0.52, 0.71]) R('dark', u, u + 0.03, 0.05, 0.75, v, v + 0.03);
   for (const [i, v] of [[0, -0.75], [1, 0], [2, 3]]) desk(12.4, v, -Math.PI / 2, i);
   const [fu, fv] = wallAt(1, 3.1 * BAY, 1.35); rod('deskBlue', at(fu, 0.05, fv), at(fu, 0.09, fv), 0.2); rod('white', at(fu, 0.05, fv), at(fu, 1, fv), 0.02); rod('white', at(fu - 0.06, 1.1, fv), at(fu + 0.06, 1.1, fv), 0.2); // 立扇
@@ -142,17 +142,17 @@ export function buildAiCenter({ boxes, polys, signs, trees, rod, beam, bar, door
   const N = side(-1), shift = k => { const T = (c, a0, a1, ...v) => N(c, a0 + k, a1 + k, ...v); T.go = (a, b) => N.go(a + k, b); return T; }; // 這一側往室內為正，shift：沿牆往後移 k 公尺
   const T0 = shift(0.2), T1 = shift(1.1), T2 = shift(1.6), T3 = shift(1.9), T4 = shift(2.3), T5 = shift(2.7), T6 = shift(3.4), T = shift(0)
   T0('dark', 1.1, 1.6, 0.05, 1.3, 0.55, 1.05); T0('screen', 1.2, 1.5, 0.85, 1.15, 1.05, 1.07); block(...T0.go(1.35, 0.8), 0.28, 1.3);
-  N.sign(3.3, 2.15, 0.56, 0, { text: '彰化縣 AI 與 AR 擴增實境\n英語科技學習中心\nAI・AR・VR English Learning', w: 1.15, h: 1.3, bg: '#2f9fd6', fg: '#ffffff' });
-  for (const [a, t] of [[2.6, '浮空投影區'], [7.2, '點讀閱讀區'], [11, 'VR 體驗區']]) N.sign(a, 2.62, 0.85, 3, { text: t, w: 0.75, h: 0.24, bg: '#8fd0ea', fg: '#23407a' }), N.sign(a - 0.01, 2.62, 0.85, 2, { text: t, w: 0.75, h: 0.24, bg: '#8fd0ea', fg: '#23407a' });
+  N('white', 2.72, 3.88, 1.49, 2.81, 0.42, 0.55); N.sign(3.3, 2.15, 0.56, 0, { text: '彰化縣 AI 與 AR 擴增實境\n英語科技學習中心\nAI・AR・VR English Learning', w: 1.15, h: 1.3, bg: '#2f9fd6', fg: '#ffffff' });
+  for (const [a, t] of [[2.6, '浮空投影區'], [7.2, '點讀閱讀區'], [11, 'VR 體驗區']]) N('white', a - 0.02, a + 0.01, 2.5, 2.74, 0.13, 1.225), N.sign(a + 0.022, 2.62, 0.85, 3, { text: t, w: 0.75, h: 0.24, bg: '#8fd0ea', fg: '#23407a' }), N.sign(a - 0.032, 2.62, 0.85, 2, { text: t, w: 0.75, h: 0.24, bg: '#8fd0ea', fg: '#23407a' });
   T1('cabinet', 3.9, 4.65, 0.05, 2, 0.75, 0.83); T1('yellow', 3.92, 4.63, 0.1, 0.35, 0.83, 0.835); T1('screen', 4, 4.55, 0.5, 1.9, 0.83, 0.85); block(...T1.go(4.28, 0.8), 0.32, 2);
-  for (let i = 0; i <= 5; i++) { T2('dark', 4.85 + i * 0.13, 4.862 + i * 0.13, 1.05, 2.05, 0.53, 0.545); T2('dark', 4.85, 5.51, 1.05 + i * 0.2, 1.062 + i * 0.2, 0.53, 0.545); }
+  for (const a of [4.85, 5.48]) T2('dark', a, a + 0.02, 0.05, 1.06, 0.53, 0.545); for (let i = 0; i <= 5; i++) { T2('dark', 4.85 + i * 0.13, 4.862 + i * 0.13, 1.05, 2.05, 0.53, 0.545); T2('dark', 4.85, 5.51, 1.05 + i * 0.2, 1.062 + i * 0.2, 0.53, 0.545); }
   for (let i = 0; i < 8; i++) { const a = 4.92 + (i % 2) * 0.35, y = 1.12 + (i >> 1) * 0.24; T2('screen', a, a + 0.05, y, y + 0.1, 0.55, 0.62); T2('screen', a + 0.14, a + 0.19, y, y + 0.1, 0.55, 0.62); T2('screen', a, a + 0.19, y + 0.1, y + 0.13, 0.57, 0.6); }
   T2('dark', 4.8, 5.7, 0.05, 0.75, 0.6, 1); block(...T2.go(5.25, 0.75), 0.35, 0.75);
-  N.sign(7.55, 1.75, 0.54, 0, { text: '點讀閱讀區', vertical: true, w: 0.22, h: 0.95, bg: '#f0c65a', fg: '#2a4a8a' }); N.sign(11.6, 1.75, 0.54, 0, { text: 'VR體驗區', vertical: true, w: 0.22, h: 0.95, bg: '#f0c65a', fg: '#2a4a8a' });
+  for (const a of [7.55, 11.6]) N('yellow', a - 0.12, a + 0.12, 1.26, 2.24, 0.15, 0.53); N.sign(7.55, 1.75, 0.54, 0, { text: '點讀閱讀區', vertical: true, w: 0.22, h: 0.95, bg: '#f0c65a', fg: '#2a4a8a' }); N.sign(11.6, 1.75, 0.54, 0, { text: 'VR體驗區', vertical: true, w: 0.22, h: 0.95, bg: '#f0c65a', fg: '#2a4a8a' });
   T3('white', 6.15, 6.75, 0.05, 1.75, 0.55, 0.95); block(...T3.go(6.45, 0.75), 0.3, 1.75);
-  for (let i = 0; i < 5; i++) { const a = 6.95 + i * 0.48; for (let k = 0; k < 3; k++) { T4('white', a, a + 0.4, 0.12 + k * 0.27, 0.33 + k * 0.27, 0.55, 0.9); T4('pinkRack', a, a + 0.4, 0.33 + k * 0.27, 0.35 + k * 0.27, 0.54, 0.91); T4('cabinet', a + 0.08, a + 0.32, 0.17 + k * 0.27, 0.25 + k * 0.27, 0.9, 0.905); } } // 三層推車
+  for (let i = 0; i < 5; i++) { const a = 6.95 + i * 0.48; for (let k = 0; k < 3; k++) { T4('white', a, a + 0.4, k ? 0.08 + k * 0.27 : 0.05, 0.33 + k * 0.27, 0.55, 0.9); T4('pinkRack', a, a + 0.4, 0.33 + k * 0.27, 0.35 + k * 0.27, 0.54, 0.91); T4('cabinet', a + 0.08, a + 0.32, 0.17 + k * 0.27, 0.25 + k * 0.27, 0.9, 0.905); } } // 三層推車
   wall(T4.go(6.95, 0.72), T4.go(9.3, 0.72), 0.9, 0.18);
-  const board = (a, w, y) => { T('dark', a - w / 2, a + w / 2, y, y + w * 0.57, 1.55, 1.62); T('screen', a - w / 2 + 0.03, a + w / 2 - 0.03, y + 0.03, y + w * 0.57 - 0.03, 1.62, 1.63); for (const d of [-0.35, 0.3]) { T('dark', a + d, a + d + 0.05, 0.1, y, 1.56, 1.61); T('dark', a + d, a + d + 0.05, 0.08, 0.13, 1.25, 1.9); } T('dark', a - 0.4, a + 0.4, 0.45, 0.48, 1.35, 1.8); block(...N.go(a, 1.58), 0.45, 2); };
+  const board = (a, w, y) => { T('dark', a - w / 2, a + w / 2, y, y + w * 0.57, 1.55, 1.62); T('screen', a - w / 2 + 0.03, a + w / 2 - 0.03, y + 0.03, y + w * 0.57 - 0.03, 1.62, 1.63); for (const d of [-0.35, 0.3]) { T('dark', a + d, a + d + 0.05, 0.1, y, 1.56, 1.61); T('dark', a + d, a + d + 0.05, 0.05, 0.13, 1.25, 1.9); } T('dark', a - 0.4, a + 0.4, 0.45, 0.48, 1.35, 1.8); block(...N.go(a, 1.58), 0.45, 2); };
   board(9.8, 2.1, 0.95); board(13.4, 1.5, 1);
   desk(...N.go(4.2, 1.4), Math.PI - PHI, 0); desk(...N.go(7.6, 1.6), Math.PI - PHI, 1); desk(...N.go(15.6, 1.6), Math.PI - PHI, 0);
   T5('dark', 9.6, 10.3, 0.05, 1.05, 0.55, 0.95); T6('maroon', 11.4, 12, 0.05, 1.05, 0.55, 1); // 黑色矮櫃、講桌
@@ -164,7 +164,7 @@ export function buildAiCenter({ boxes, polys, signs, trees, rod, beam, bar, door
   V('white', e - 0.03, e, 0.95, 2.1, -4.6, -2.3); B.sign(e - 0.05, 1.93, -3.45, 2, { text: '和', w: 0.34, h: 0.34, bg: '#c93038', fg: '#ffffff' }); B.sign(e - 0.05, 1.5, -3.32, 2, { text: '仁', w: 0.34, h: 0.34, bg: '#2f8f62', fg: '#ffffff' });
   V('ceiling', e - 0.045, e - 0.03, 1.1, 1.85, -3.7, -3.2); V('navy', e - 0.03, e, 0.95, 1.95, -2.15, -1.5); for (let i = 0; i < 6; i++) V('paleBlue', e - 0.04, e - 0.03, 1.1 + (i >> 1) * 0.2, 1.24 + (i >> 1) * 0.2, -2.05 + (i % 2) * 0.28, -1.83 + (i % 2) * 0.28);
   V('greyWood', e - 0.75, e, 0.05, 0.62, -3.4, -1.5); V('white', e - 0.7, e - 0.05, 0.62, 0.9, -3.3, -1.7); V('dark', e - 0.68, e - 0.3, 0.9, 0.92, -3.2, -1.8);
-  for (let i = 0; i < 4; i++) { V('steel', e - 0.45, e - 0.05, 0.45 + i * 0.42, 0.48 + i * 0.42, -5.9, -4.8); for (let k = 0; k < 3; k++) V(k % 2 ? 'white' : 'dark', e - 0.38, e - 0.12, 0.48 + i * 0.42, 0.7 + i * 0.42, -5.8 + k * 0.35, -5.55 + k * 0.35); }
+  for (const u of [e - 0.45, e - 0.08]) for (const v of [-5.92, -4.81]) V('steel', u, u + 0.03, 0.05, 1.95, v, v + 0.03); for (let i = 0; i < 4; i++) { V('steel', e - 0.45, e - 0.05, 0.45 + i * 0.42, 0.48 + i * 0.42, -5.9, -4.8); for (let k = 0; k < 3; k++) V(k % 2 ? 'white' : 'dark', e - 0.38, e - 0.12, 0.48 + i * 0.42, 0.7 + i * 0.42, -5.8 + k * 0.35, -5.55 + k * 0.35); }
   B('dark', e - 0.6, e - 0.05, 0.05, 1.2, 0.05, 0.55); V('white', e - 0.65, e, 0.62, 0.67, -1.4, -0.2);
   for (const [v, r] of [[-6.05, 0.3], [-3.7, 0.4], [-2.7, 0.4], [-1.5, 0.35], [0.3, 0.28]]) block(e - 0.35, v, r, 1.2);
   B('greyWood', e - 0.04, e, 0.05, 2.15, 1.45, 8.29); for (let i = 0; i <= 5; i++) B('greyWood', e - 0.42, e - 0.03, 0.05 + i * 0.41, 0.08 + i * 0.41, 1.45, 8.29);
@@ -183,8 +183,8 @@ export function buildAiCenter({ boxes, polys, signs, trees, rod, beam, bar, door
 
   // 天花板設備：投影機、浮空投影風扇、吊扇、喇叭、圓形燈、筒燈、分區吊牌
   const down = (u, v) => ceil(u, v) - 0.55;
-  B('white', 15.9, 16.25, 2.85, 3, -0.2, 0.2); rod('white', at(16.05, 3, 0), at(16.05, down(16.05, 0), 0), 0.025);
-  rod('steel', at(12.7, 2.85, 0), at(12.7, down(12.7, 0), 0), 0.03); for (const t of [0.78, -0.78]) beam('screen', at(12.67, 2.85, 0), [0.02, 1, 0.04], [t, -AXIS, 0]);
+  B('white', 15.9, 16.25, 2.85, 3, -0.2, 0.2); rod('white', at(16.05, 3, 0), at(16.05, down(16.05, 0) + 0.12, 0), 0.025);
+  rod('steel', at(12.7, 2.85, 0), at(12.7, down(12.7, 0) + 0.12, 0), 0.03); for (const t of [0.78, -0.78]) beam('screen', at(12.67, 2.85, 0), [0.02, 1, 0.04], [t, -AXIS, 0]);
   for (const u of [14.2, 21.4]) { const y = down(u, 0) - 0.2; rod('white', at(u, y - 0.06, 0), at(u, y + 0.06, 0), 0.12); rod('white', at(u, y, 0), at(u, y + 0.25, 0), 0.02); for (let i = 0; i < 3; i++) frame(u, 0, i * 2.094)('white', 0.1, 0.65, y - 0.015, y + 0.005, -0.06, 0.06); }
   for (const [u, v] of [[16.6, 2.8], [20.4, 3], [18.4, -3.1]]) { B('screen', u - 0.15, u + 0.15, down(u, v) - 0.55, down(u, v) - 0.15, v - 0.17, v + 0.17); B('dark', u - 0.02, u + 0.02, down(u, v) - 0.15, ceil(u, v) - 0.05, v - 0.02, v + 0.02); }
   for (const u of [10.4, 13.7, 17.2, 20.7, 24]) for (const s of [-1, 1]) { const v = s * half(u) * 0.5, y = ceil(u, v) - 0.35; B('dark', u - 0.17, u + 0.17, y, y + 0.05, v - 0.17, v + 0.17); B('lamp', u - 0.13, u + 0.13, y - 0.01, y, v - 0.13, v + 0.13); B('dark', u - 0.01, u + 0.01, y + 0.05, y + 0.32, v - 0.01, v + 0.01); }
@@ -208,12 +208,12 @@ export function buildAiCenter({ boxes, polys, signs, trees, rod, beam, bar, door
     for (const y of [0.12, 0.8, 1.45]) rod('steel', at(FRONT + 0.3, y, -W0 - 0.15), at(FRONT + 0.3, y, -W0 - 1.5), 0.02);
     for (let i = 0; i < 9; i++) { const v = -W0 - 0.15 - i * 0.15; bar('postGrey', at(FRONT + 0.3, 0.12, v), at(FRONT + 0.3, 1.45, Math.max(-W0 - 1.5, v - 0.6)), 0.008); bar('postGrey', at(FRONT + 0.3, 1.45, v), at(FRONT + 0.3, 0.12, Math.max(-W0 - 1.5, v - 0.6)), 0.008); }
     wall([FRONT + 0.3, -W0 - 0.15], [FRONT + 0.3, -W0 - 1.5], 1.5, 0.05);
-    const [mx, , mz] = at(-1.4, 0, 3.2); rod('stainless', [mx, -0.05, mz], [mx, 0.03, mz], 0.42); for (const [a, b, c] of [[-0.9, 0.35, 0.3], [0.8, -0.3, -0.4], [-0.5, -0.6, 0.1]]) beam('ageStone', [mx + a, 0, mz + b], [0.6, 0.05, 0.28], [0, c, 0]);
+    const [mx, , mz] = at(-1.4, 0, 3.2); rod('stainless', [mx, -0.05, mz], [mx, 0.045, mz], 0.42); for (const [a, b, c] of [[-0.9, 0.35, 0.3], [0.8, -0.3, -0.4], [-0.5, -0.6, 0.1]]) beam('ageStone', [mx + a, 0, mz + b], [0.6, 0.05, 0.28], [0, c, 0]);
   }
   const { car } = vehicles({ beam, rod, polys, blocker: (x0, x1, z0, z1, h) => boxes.push({ color: null, solid: true, x0, x1, y0: 0, y1: h, z0, z1 }) }), t = AXIS + PHI;
   car(...P(...O.go(4.9, 4.9)), -t, 'white', 0.16, true); car(...P(...O.go(10.1, 4.9)), Math.PI - t, 'white', 0.24, true);
   { const [u, v] = O.go(12.2, 3.2), k = at(u, 0.05, v); rod('coneOrange', k, [k[0], 0.75, k[2]], 0.17, 0.03); O('coneOrange', 12, 12.4, 0.05, 0.08, 3, 3.4); }
-  for (let i = 0; i < 70; i++) { const a = 1.5 + (i * 7.31 % 17), b = 1.8 + (i * 3.17 % 1.7), k = 0.04 + (i % 3) * 0.02; O(i % 3 ? 'leafFall' : 'carton', a, a + k * 1.7, 0.05, 0.058, b, b + k); } // 草地上的落葉
+  for (let i = 0; i < 70; i++) { const a = 1.5 + (i * 7.31 % 17), b = 1.8 + (i * 3.17 % 1.7), k = 0.04 + (i % 3) * 0.02; O(i % 3 ? 'leafFall' : 'carton', a, a + k * 1.7, -0.03, -0.018, b, b + k); } // 草地上的落葉
 
   // 東南側外牆：冷氣室外機、管線、監視器、壁燈、矮圍欄與黃色三角錐
   B('white', BACK + 0.45, BACK + 0.8, 0.12, 0.92, 6.7, 7.65); B('steel', BACK + 0.5, BACK + 0.75, 0, 0.12, 6.75, 7.6); for (const v of [6.94, 7.4]) { rod('dark', at(BACK + 0.8, 0.54, v), at(BACK + 0.812, 0.54, v), 0.2); rod('steel', at(BACK + 0.812, 0.54, v), at(BACK + 0.82, 0.54, v), 0.06); } block(BACK + 0.62, 7.15, 0.45, 0.92);
