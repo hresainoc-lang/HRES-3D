@@ -1,0 +1,185 @@
+{
+ "url": "http://localhost:8080/",
+ "q": "smooth",
+ "size": "640x360",
+ "depth": {
+  "issues": [],
+  "stats": {
+   "checked": 120,
+   "meshes": 1397,
+   "near": 0.14,
+   "far": 700,
+   "bits": 24
+  }
+ },
+ "rows": [
+  {
+   "id": "park",
+   "name": "停車場箭頭（截圖 1）",
+   "fight": 24,
+   "flip": 352,
+   "back": 0,
+   "turn": 0
+  },
+  {
+   "id": "park2",
+   "name": "停車場箭頭斜角",
+   "fight": 2,
+   "flip": 343,
+   "back": 0,
+   "turn": 0
+  },
+  {
+   "id": "parkFar",
+   "name": "停車場車道遠看",
+   "fight": 12,
+   "flip": 65,
+   "back": 0,
+   "turn": 0
+  },
+  {
+   "id": "cars",
+   "name": "車棚",
+   "fight": 10,
+   "flip": 152,
+   "back": 0,
+   "turn": 742
+  },
+  {
+   "id": "moon",
+   "name": "中庭圓環（截圖 4）",
+   "fight": 27,
+   "flip": 130,
+   "back": 0,
+   "turn": 0
+  },
+  {
+   "id": "moonE",
+   "name": "中庭正面",
+   "fight": 10,
+   "flip": 425,
+   "back": 0,
+   "turn": 0
+  },
+  {
+   "id": "stair",
+   "name": "中棟樓梯口（截圖 2）",
+   "fight": 8,
+   "flip": 317,
+   "back": 0,
+   "turn": 0
+  },
+  {
+   "id": "stairUp",
+   "name": "樓梯往下看",
+   "fight": 3,
+   "flip": 195,
+   "back": 0,
+   "turn": 0
+  },
+  {
+   "id": "gate",
+   "name": "校門口",
+   "fight": 49,
+   "flip": 425,
+   "back": 0,
+   "turn": 0
+  },
+  {
+   "id": "front",
+   "name": "前棟斜看",
+   "fight": 41,
+   "flip": 130,
+   "back": 0,
+   "turn": 0
+  },
+  {
+   "id": "hall",
+   "name": "川堂",
+   "fight": 16,
+   "flip": 113,
+   "back": 0,
+   "turn": 0
+  },
+  {
+   "id": "corridor2",
+   "name": "二樓走廊",
+   "fight": 9,
+   "flip": 39,
+   "back": 0,
+   "turn": 0
+  },
+  {
+   "id": "class",
+   "name": "一般教室",
+   "fight": 3,
+   "flip": 260,
+   "back": 0,
+   "turn": 0
+  },
+  {
+   "id": "library",
+   "name": "圖書館人字拼地板",
+   "fight": 31,
+   "flip": 803,
+   "back": 0,
+   "turn": 0
+  },
+  {
+   "id": "office",
+   "name": "學務處",
+   "fight": 6,
+   "flip": 256,
+   "back": 0,
+   "turn": 0
+  },
+  {
+   "id": "court",
+   "name": "球場標線",
+   "fight": 76,
+   "flip": 404,
+   "back": 0,
+   "turn": 0
+  },
+  {
+   "id": "track",
+   "name": "跑道標線",
+   "fight": 44,
+   "flip": 629,
+   "back": 0,
+   "turn": 0
+  },
+  {
+   "id": "trackFar",
+   "name": "操場遠看",
+   "fight": 16,
+   "flip": 208,
+   "back": 0,
+   "turn": 0
+  },
+  {
+   "id": "kinder",
+   "name": "幼兒園",
+   "fight": 5,
+   "flip": 9,
+   "back": 0,
+   "turn": 1428
+  },
+  {
+   "id": "east",
+   "name": "東側磚道",
+   "fight": 46,
+   "flip": 521,
+   "back": 0,
+   "turn": 0
+  },
+  {
+   "id": "ai",
+   "name": "AI 中心",
+   "fight": 109,
+   "flip": 226,
+   "back": 0,
+   "turn": 0
+  }
+ ]
+}
