@@ -1,7 +1,7 @@
 // 遮擋剔除：把室內陳設按房間、植物按區塊分組，被牆擋住的整組不畫。
 // 每組有一個看不見的外框，畫完不透明的東西後問顯示卡「外框有沒有任何一點露出來」。
 // 答案會晚一兩格才回來，所以一律偏向「先畫」：剛進畫面、很靠近、剛換位置的組都先顯示，連續幾次確定被擋住才關掉。
-export const NEAR = 4, MISSES = 4, EVERY = 10, SLACK = 0.05;
+export const NEAR = 4, MISSES = 4, EVERY = 10, SLACK = 0.05, CLOSE = 25; // CLOSE：被擋住的組在這個距離內每一格都問，更遠的隔兩格問一次，省下繪製次數
 
 // 房間分組：整個落在某個房間裡才算那一間的陳設；牆、門窗、走廊等留在外殼，永遠會畫
 export function roomOf(rooms, [x0, x1, y0, y1, z0, z1]) {
@@ -16,7 +16,7 @@ export function decide(z, { seen, inView, dist, tick }) {
   z.age++;
   if (seen === true) { z.show = true; z.miss = 0; }
   else if (seen === false && ++z.miss >= MISSES) z.show = false;
-  z.want = !z.pending && (!z.show || z.miss > 0 || z.age <= MISSES || tick % EVERY === 0); // 看得到的組隔幾格才問一次
+  z.want = !z.pending && ((!z.show && (dist < CLOSE || tick % 3 === 0)) || (z.show && z.miss > 0) || z.age <= MISSES || tick % EVERY === 0); // 看得到的組隔幾格才問一次
   return z;
 }
 
@@ -28,20 +28,20 @@ export function detail(lod, dist, force = false) {
 
 // 一組零件由大到小排好，遠了就只送前面夠大的：sizes 由大到小，回傳要送幾個。0.0045 約是 1080p 畫面上的三、四個像素
 export const TINY = 0.0045;
-export function enough(sizes, dist) {
-  const least = dist * TINY; let a = 0, b = sizes.length;
+export function enough(sizes, dist, reach = 1) { // reach：畫質越高，小零件留得越遠
+  const least = dist * TINY / reach; let a = 0, b = sizes.length;
   while (a < b) { const m = (a + b) >> 1; sizes[m] >= least ? a = m + 1 : b = m; }
   return a;
 }
-function trim(z, dist) { // 走了超過 1.5 公尺才重算
+function trim(z, dist, reach) { // 走了超過 1.5 公尺才重算
   if (Math.abs(dist - z.cut) < 1.5) return;
-  z.cut = dist; for (const m of z.sorted) m.count = enough(m.userData.sizes, Math.max(0, dist - 1.5));
+  z.cut = dist; for (const m of z.sorted) m.count = enough(m.userData.sizes, Math.max(0, dist - 1.5), reach);
 }
 
 export function createCuller(THREE, renderer, scene, camera) {
   const gl = renderer.getContext(), zones = [], frustum = new THREE.Frustum(), view = new THREE.Matrix4(), aabb = new THREE.Box3();
   const mat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide, transparent: true, forceSinglePass: true }), unit = new THREE.BoxGeometry(1, 1, 1);
-  let tick = 0;
+  let tick = 0, reach = 1;
   const drop = z => { if (z.pending) { gl.deleteQuery(z.pending); z.pending = null; } };
   return {
     zones,
@@ -56,6 +56,7 @@ export function createCuller(THREE, renderer, scene, camera) {
       if (lod) for (const m of lod.far) { m.visible = false; group.add(m); }
       Object.assign(z, { group, probe, indoor, far, lod, safe, cut: 0, sorted: meshes.filter(m => m.userData.sizes) }); zones.push(z); scene.add(group, probe);
     },
+    get reach() { return reach; }, set reach(v) { reach = v; for (const z of zones) z.cut = -9; },
     reset() { for (const z of zones) { drop(z); Object.assign(z, { show: true, miss: 0, age: 0, want: false }); z.group.visible = true; } }, // 瞬間移動、切換俯瞰
     update(bird) { // 俯瞰時離校舍一百多公尺，室內陳設不畫
       camera.updateMatrixWorld(); frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); tick++;
@@ -63,10 +64,10 @@ export function createCuller(THREE, renderer, scene, camera) {
         let seen = null;
         if (z.pending && gl.getQueryParameter(z.pending, gl.QUERY_RESULT_AVAILABLE)) { seen = !!gl.getQueryParameter(z.pending, gl.QUERY_RESULT); drop(z); }
         const [x0, x1, y0, y1, z0, z1] = z.box; aabb.min.set(x0, y0, z0); aabb.max.set(x1, y1, z1);
-        const dist = gap(z.box, camera.position); if (z.lod) detail(z.lod, dist); if (z.sorted.length) trim(z, dist);
+        const dist = gap(z.box, camera.position); if (z.lod) detail(z.lod, dist / reach); if (z.sorted.length) trim(z, dist, reach);
         decide(z, { seen, inView: frustum.intersectsBox(aabb), dist, tick: tick + i });
         if (!z.want && z.age === 0) drop(z);
-        if (bird) { z.want = false; z.show = !z.indoor && dist <= z.far; } else if (dist > z.far) z.want = z.show = false; // 俯瞰時幾乎沒有東西被擋住，不必問
+        if (bird) { z.want = false; z.show = !z.indoor && dist <= z.far; } else if (dist > z.far * reach) z.want = z.show = false; // 俯瞰時幾乎沒有東西被擋住，不必問
         z.group.visible = z.show; z.probe.visible = z.want;
       });
     },

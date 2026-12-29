@@ -4,21 +4,32 @@ import * as THREE from 'three';
 import { buildWorld, COLORS, PLACES, placeAt } from './world.js';
 import { separate, seatSigns } from './skin.js';
 import { SPECIES, SHAPES, grow, plantView } from './plants.js';
+import { build as buildAtlas } from './atlas.js';
 import { createLook, createPost, finishOf } from './look.js';
 import { createFoliage, createGrass } from './foliage.js';
 import { TURFS } from './turf.js';
 import { createCuller, roomOf } from './cull.js';
 import { createPace, pace } from './pace.js';
 import { createPhysics, createPlayer, EYE } from './physics.js';
+import { LEVELS, autoStep, createAuto, fromQuery, guess, indexOf } from './quality.js';
+import { advance, createMotion, drawn, settle, wish, WALK } from './motion.js';
+import { clean, load, save } from './settings.js';
+import { createMeter, gpuName } from './perf.js';
 
 const $ = id => document.getElementById(id);
-const canvas = $('view');
+const localStore = () => { try { return localStorage; } catch { return null; } };
+const canvas = $('view'), query = new URLSearchParams(location.search), began = performance.now();
+// 載入分成幾段，中間讓瀏覽器更新畫面，才看得到進度、也不會像當掉
+const stage = (text, part) => { $('loadsay').textContent = text; $('loadbar').value = part; return new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); requestAnimationFrame(() => c.port2.postMessage(0)); setTimeout(r, 120); }); };
+await stage('讀取校園資料…', 0.05);
 const world = buildWorld();
 const physics = createPhysics(world.boxes, world.pits);
+await stage('整理牆面與門窗…', 0.15);
 const skin = separate(world.boxes);
 seatSigns(world.signs, skin);
 
 // ---- 場景 ----
+await stage('準備光線與材質…', 0.35);
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.toneMapping = THREE.CustomToneMapping; renderer.info.autoReset = false;
 const look3d = createLook(world, renderer);
@@ -33,13 +44,13 @@ const byNear = o => { let d = dist.get(o); if (!d || d.t !== sortTick) dist.set(
 renderer.setOpaqueSort((a, b) => a.renderOrder - b.renderOrder || byNear(a.object) - byNear(b.object) || a.id - b.id);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xa9d3ea);
-const fog = scene.fog = new THREE.Fog(0xc2e0f2, 120, 330);
+scene.background = new THREE.Color(0xc9d8e0);
+const fog = scene.fog = new THREE.Fog(0xc6d5dd, 90, 420);
 const camera = new THREE.PerspectiveCamera(72, 1, 0.14, 700);
 camera.rotation.order = 'YXZ';
 
-scene.add(new THREE.HemisphereLight(0xe6efff, 0xe2dfda, 2.05));
-const sun = new THREE.DirectionalLight(0xffecc8, 3.5);
+scene.add(new THREE.HemisphereLight(0xe2ebf8, 0xdcd6cc, 1.95));
+const sun = new THREE.DirectionalLight(0xffeccb, 3.35);
 sun.position.set(-65, 130, 125);
 sun.target.position.set(5, 0, 50);
 sun.castShadow = true;
@@ -58,10 +69,11 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.Shad
       return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.0), f.x), f.y); }
     void main() {
       vec3 v = normalize(d); float y = max(v.y, 0.0);
-      vec3 c = mix(vec3(0.76, 0.88, 0.95), vec3(0.24, 0.5, 0.82), pow(y, 0.55)); if (v.y < -0.2) c = vec3(0.6, 0.6, 0.55);
+      vec3 c = mix(vec3(0.80, 0.86, 0.89), vec3(0.30, 0.50, 0.74), pow(y, 0.5)); if (v.y < -0.2) c = vec3(0.6, 0.6, 0.55); // 台灣平地的天空：靠近地面有水氣，偏白
+      float sunny = max(dot(v, normalize(vec3(-70.0, 130.0, 75.0))), 0.0); c += vec3(1.0, 0.93, 0.8) * (pow(sunny, 8.0) * 0.10 + pow(sunny, 160.0) * 0.35);
       vec2 p = v.xz / (y + 0.18) * 1.6;
       float cloud = n(p) * 0.5 + n(p * 2.1) * 0.28 + n(p * 4.3) * 0.15 + n(p * 9.0) * 0.07;
-      gl_FragColor = vec4(mix(c, vec3(1.0), smoothstep(0.55, 0.85, cloud) * smoothstep(0.02, 0.25, y) * 0.75), 1.0);
+      float body = smoothstep(0.5, 0.82, cloud), shade_ = smoothstep(0.62, 0.95, cloud); gl_FragColor = vec4(mix(c, mix(vec3(0.97, 0.97, 0.96), vec3(0.80, 0.84, 0.88), shade_ * 0.6), body * smoothstep(0.03, 0.3, y) * 0.8), 1.0);
       gl_FragColor.rgb = pow(gl_FragColor.rgb, vec3(2.2));
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -126,6 +138,7 @@ const put = (color, m) => { // 房間裡的陳設各自成組，其餘（含透�
   const { min, max } = reachBox.copy(unitBox).applyMatrix4(m), k = ['glass', 'net', 'chain'].includes(color) ? -1 : roomOf(world.rooms, [min.x, max.x, min.y, max.y, min.z, max.z]);
   const groups = k < 0 ? shell : furniture[k]; groups.has(color) ? groups.get(color).push(m) : groups.set(color, [m]);
 };
+await stage('蓋校舍…', 0.45);
 for (const b of skin) {
   put(b.color, new THREE.Matrix4().makeScale(b.x1 - b.x0, b.y1 - b.y0, b.z1 - b.z0)
     .setPosition((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2));
@@ -257,6 +270,7 @@ for (const { color, x, z, width, depth, y0, y1, rx, ry } of world.arches) {
   add(new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 48 }), surface(color, THREE.DoubleSide)).position.set(x, 0, z);
 }
 
+await stage('種植物…', 0.6);
 // 植物：深色葉團墊底，表面撒上每種植物自己的葉、花、果
 {
   const plants = world.trees.map(grow), cells = new Map(), color = new THREE.Color(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), basis = new THREE.Matrix4();
@@ -307,7 +321,7 @@ for (const t of world.tracks) {
   const ring = (outer, inner, color, y) => {
     const shape = oval(THREE.Shape, t, outer);
     shape.holes.push(oval(THREE.Path, t, inner));
-    const mesh = add(new THREE.ShapeGeometry(shape, 40), material(color), false);
+    const mesh = add(new THREE.ShapeGeometry(shape, 40), surface(color), false);
     mesh.rotation.x = -Math.PI / 2; mesh.position.y = y;
   };
   ring(t.outer, t.inner, 'track', 0.05); ring(t.inner, t.inner - 0.75, 'fieldGreen', 0.045); // 內圈一道綠色邊帶
@@ -526,6 +540,8 @@ function paintMural(g, w, h, kind) {
   }
 }
 
+await stage('掛上牌子與彩繪…', 0.75);
+const plates = new Map(), drawn2d = new Map(), corner = new THREE.Matrix4(), turnTo = new THREE.Euler(); // 小牌子依 36 公尺方格合併（見 atlas.js）
 const painted = new Map(), labels = []; // 小牌子離遠了、或人在牌子背面時就不畫
 for (const s of world.signs) {
   if (s.image) {
@@ -535,8 +551,8 @@ for (const s of world.signs) {
     mesh.position.set(s.x, s.y, s.z); mesh.rotation.y = s.ry; scene.add(mesh);
     continue;
   }
-  const same = s.text && !s.mural && !s.emblem && !s.access ? [s.text, s.w, s.h, s.bg, s.fg, s.fine, s.vertical].join('|') : null; let mat = same && painted.get(same);
-  if (!mat) {
+  const same = s.text && !s.mural && !s.emblem && !s.access ? [s.text, s.w, s.h, s.bg, s.fg, s.fine, s.vertical].join('|') : null; let mat = same && painted.get(same), art = same && drawn2d.get(same);
+  if (!mat && !art) {
     const c = document.createElement('canvas');
     const tall = s.h > s.w;
     const long = s.w < 3 && !tall ? (s.fine ? 768 : 256) : 1024; // 門牌用小貼圖，省記憶體
@@ -560,24 +576,36 @@ for (const s of world.signs) {
       font(); size *= Math.min(1, c.width * 0.92 / Math.max(...lines.map(l => g.measureText(l).width))); font();
       lines.forEach((l, i) => g.fillText(l, c.width / 2, c.height * (i + 0.53) / lines.length));
     }
+    if (Math.max(c.width, c.height) <= 1024 && s.w * s.h < 1.5) { art = { canvas: c, key: same ?? `#${drawn2d.size}` }; drawn2d.set(art.key, art); }
+    else {
     const map = new THREE.CanvasTexture(c);
     map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
     mat = look3d.lit(new THREE.MeshLambertMaterial({ map, transparent: !s.bg && !s.mural })); if (same) painted.set(same, mat);
+    }
+  }
+  if (art) {
+    corner.makeRotationFromEuler(turnTo.set(s.rx ?? 0, s.ry ?? 0, 0)).setPosition(s.x, s.y, s.z); const p = (x, y) => new THREE.Vector3(x * s.w / 2, y * s.h / 2, 0).applyMatrix4(corner).toArray(), clear = !s.bg && !s.mural;
+    const key = [Math.floor(s.x / 36), Math.floor(s.z / 36), clear].join(); if (!plates.has(key)) plates.set(key, []);
+    plates.get(key).push({ ...art, clear, quad: { points: [p(-1, 1), p(1, 1), p(-1, -1), p(1, -1)], normal: new THREE.Vector3(0, 0, 1).transformDirection(corner).toArray() } }); continue;
   }
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(s.w, s.h), mat);
   mesh.position.set(s.x, s.y, s.z); mesh.rotation.set(s.rx ?? 0, s.ry, 0);
   scene.add(mesh); if (!s.rx) labels.push({ mesh, reach: s.reach ?? (s.w * s.h < 0.4 ? 28 : s.w * s.h < 1.5 ? 60 : 1e4), nx: Math.sin(s.ry), nz: Math.cos(s.ry) });
 }
 
+for (const list of plates.values()) for (const mesh of buildAtlas(THREE, list, look3d, list[0].clear)) { mesh.receiveShadow = false; culler.add([mesh], 0.3, false, { far: 60, safe: 12 }); }
+drawn2d.clear();
+
 // ---- 玩家與操作 ----
 const player = createPlayer(0, 0);
+const motion = createMotion(player), settings = load(localStore());
 let yaw = 0, pitch = 0, bird = false, playing = false;
 const keys = new Set(), stick = { x: 0, y: 0 };
 let jump = false, eyeY = 0;
 
 function goTo(place) {
   const [x, z, dir, y = 1] = place.spawn;
-  Object.assign(player, createPlayer(x, z, y));
+  Object.assign(player, createPlayer(x, z, y)); settle(motion, player);
   eyeY = y;
   yaw = dir; pitch = 0;
   setBird(false); culler.reset();
@@ -602,7 +630,7 @@ $('play').onclick = () => {
   if (!document.body.classList.contains('touch')) lock();
 };
 $('bird').onclick = () => { setBird(!bird); canvas.focus(); };
-const openList = on => { if (on) openPlants(false); $('list').hidden = !on; $('go').setAttribute('aria-expanded', on); };
+const openList = on => { if (on) { openPlants(false); openPanel(false); } $('list').hidden = !on; $('go').setAttribute('aria-expanded', on); };
 $('go').onclick = () => openList($('list').hidden);
 for (const place of PLACES.filter(p => p.spawn)) {
   const b = document.createElement('button');
@@ -633,7 +661,7 @@ const plantList = $('plants');
 function openPlants(on) {
   plantList.hidden = !on; document.body.classList.toggle('listing', on); $('herb').setAttribute('aria-expanded', on);
   if (!on) return;
-  openList(false);
+  openList(false); openPanel(false);
   if (document.pointerLockElement) document.exitPointerLock(); // 放開滑鼠才點得到列表
 }
 $('herb').onclick = () => { openPlants(plantList.hidden); canvas.focus(); };
@@ -689,13 +717,13 @@ addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 
 document.addEventListener('mousemove', e => {
-  if (document.pointerLockElement === canvas) look(e.movementX * 0.0022, e.movementY * 0.0022);
+  if (document.pointerLockElement === canvas) look(e.movementX * 0.0022 * settings.sense, e.movementY * 0.0022 * settings.sense);
 });
 const drags = new Map();
 canvas.addEventListener('pointerdown', e => {
   if (e.pointerType === 'touch') useTouch();
   if (!playing) return;
-  openList(false); if (e.pointerType === 'touch') openPlants(false);
+  openList(false); openPanel(false); if (e.pointerType === 'touch') openPlants(false);
   drags.set(e.pointerId, [e.clientX, e.clientY]);
   if (document.pointerLockElement === canvas) useDoor(); else if (e.pointerType === 'mouse' && !bird) lock();
   try { canvas.setPointerCapture(e.pointerId); } catch { /* 指標已鎖定 */ }
@@ -703,7 +731,7 @@ canvas.addEventListener('pointerdown', e => {
 canvas.addEventListener('pointermove', e => {
   const last = drags.get(e.pointerId);
   if (!last || document.pointerLockElement === canvas) return;
-  look((e.clientX - last[0]) * 0.005, (e.clientY - last[1]) * 0.005);
+  look((e.clientX - last[0]) * 0.005 * settings.sense, (e.clientY - last[1]) * 0.005 * settings.sense);
   drags.set(e.pointerId, [e.clientX, e.clientY]);
 });
 for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, e => drags.delete(e.pointerId));
@@ -736,7 +764,7 @@ base.width = mapCanvas.width; base.height = mapCanvas.height;
   const g = base.getContext('2d');
   const hex = c => '#' + COLORS[c].toString(16).padStart(6, '0');
   const rect = (c, x0, x1, z0, z1) => { g.fillStyle = hex(c); g.fillRect(mx(x0), mz(z0), (x1 - x0) * M, (z1 - z0) * M); };
-  g.fillStyle = '#8fa568'; g.fillRect(0, 0, 280, 284);
+  g.fillStyle = hex('grass'); g.fillRect(0, 0, 280, 284);
   for (const b of world.boxes) if (b.color && !b.solid && b.y0 < 0) rect(b.color, b.x0, b.x1, b.z0, b.z1);
   for (const t of world.tracks) {
     g.strokeStyle = hex('track'); g.lineWidth = (t.outer - t.inner) * M;
@@ -774,22 +802,41 @@ function drawMap() {
 
 // ---- 主迴圈 ----
 const post = createPost(renderer, camera);
-let fine = true, chosen = false;
-function setFine(on) { // 精細：木紋、倒角、牆角暗影；流暢：只留基本材質與光線
-  fine = on; look3d.setFine(on); for (const [mesh, rich, plain] of swaps) mesh.material = on ? rich : plain; $('fine').textContent = `畫質：${on ? '精細' : '流暢'}`; resized = true;
+let fine = true, level = LEVELS[2], auto = null, speed = createPace(), resized = false, count = 0, since = 0;
+function setLevel(i) { // 四級畫質（見 quality.js）：只改怎麼畫，校園配置、碰撞與功能都一樣
+  const was = level; level = LEVELS[i]; fine = level.fine; look3d.setFine(fine); for (const [mesh, rich, plain] of swaps) mesh.material = fine ? rich : plain;
+  post.tune(level); culler.reach = level.reach; speed = createPace(); resized = true; count = 0;
+  const side = Math.min(level.shadow, renderer.capabilities.maxTextureSize); if (sun.shadow.mapSize.x !== side) { sun.shadow.mapSize.set(side, side); sun.shadow.map?.dispose(); sun.shadow.map = null; renderer.shadowMap.needsUpdate = true; }
+  if (was !== level) culler.reset(); showQuality();
 }
+function setQuality(id) { // 'auto' 或四級之一
+  auto = id === 'auto' ? createAuto(guess({ gpu: gpuName(renderer.getContext()), touch: matchMedia('(pointer: coarse)').matches, cores: navigator.hardwareConcurrency })) : null; setLevel(auto ? auto.level : indexOf(id));
+}
+const qualityText = () => `${auto ? '自動・' : ''}${level.name}`;
+function showQuality() { $('fine').textContent = `設定｜畫質：${qualityText()}`; $('quality').value = auto ? 'auto' : level.id; }
 $('rights').onclick = () => $('notice').showModal(); $('close').onclick = () => $('notice').close();
-$('fine').onclick = () => { chosen = true; setFine(!fine); canvas.focus(); };
-// 依實際出圖速度調整解析度（規則見 pace.js）
-let speed = createPace(), resized = false, count = 0, since = 0;
-const auto = !new URLSearchParams(location.search).has('q'); // 測試用的 ?q= 固定不變
+// ---- 設定面板 ----
+const panel = $('panel'), openPanel = on => { panel.hidden = !on; $('fine').setAttribute('aria-expanded', on); if (on) { openList(false); openPlants(false); if (document.pointerLockElement) document.exitPointerLock(); } };
+$('fine').onclick = () => { openPanel(panel.hidden); if (panel.hidden) canvas.focus(); };
+const meter = createMeter($('meter'), renderer, () => ({ quality: qualityText() + (speed.scale < 1 ? `（解析度 ${Math.round(speed.scale * 100)}%）` : ''), size: `${canvas.width}×${canvas.height}` }));
+function applySettings(keep = true) {
+  camera.fov = settings.fov; camera.updateProjectionMatrix(); meter.show(settings.hud); if (keep) save(localStore(), settings);
+  for (const k of ['fov', 'sense', 'bob']) { $(k).value = settings[k]; $(`${k}say`).textContent = k === 'fov' ? `${settings.fov}°` : k === 'sense' ? `${(+settings.sense).toFixed(1)} 倍` : settings.bob ? `${Math.round(settings.bob * 100)}%` : '關'; }
+  $('hud').checked = settings.hud;
+}
+for (const k of ['fov', 'sense', 'bob']) $(k).oninput = () => { Object.assign(settings, clean({ ...settings, [k]: $(k).value })); applySettings(); };
+$('hud').onchange = () => { settings.hud = $('hud').checked; applySettings(); };
+$('quality').onchange = () => { settings.quality = $('quality').value; setQuality(settings.quality); applySettings(); };
+$('reset').onclick = () => { Object.assign(settings, clean({ hud: settings.hud })); setQuality('auto'); applySettings(); };
+// 依實際出圖速度調整：自動模式先換畫質等級（quality.js），再不夠才降解析度（pace.js）
+const fixed = query.has('q'); // 測試用的 ?q= 固定不變
 function watchSpeed(now) {
-  if (!auto || !playing || document.hidden || now - since > 1e4) { count = 0; since = now; return; }
+  if (fixed || !playing || document.hidden || now - since > 1e4) { count = 0; since = now; return; }
   if (!count++) { since = now; return; }
   if (now - since < 1000) return;
-  const fps = (count - 1) * 1000 / (now - since), act_ = pace(speed, fps, fine && !chosen); count = 0;
-  if (act_ === 'size') resized = true; // 改尺寸會清空畫布，所以只記下來，等下一格開始畫之前才改
-  if (act_ === 'plain') { speed = createPace(); setFine(false); }
+  const fps = (count - 1) * 1000 / (now - since); count = 0;
+  if (auto) { const next = autoStep(auto, fps); if (next !== null) { setLevel(next); return; } if (auto.level > 0 && !auto.done) return; }
+  if (pace(speed, fps, false) === 'size') resized = true; // 改尺寸會清空畫布，所以只記下來，等下一格開始畫之前才改
 }
 function draw() {
   if (resized) { resized = false; resize(); } // 改完尺寸馬上在同一格畫滿，不會露出底色
@@ -798,7 +845,7 @@ function draw() {
   renderer.shadowMap.needsUpdate ? culler.all(run) : run();
 }
 function resize() {
-  renderer.setPixelRatio(Math.min(devicePixelRatio, fine ? 1.5 : 1.25) * speed.scale);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, level.dpr) * speed.scale);
   renderer.setSize(innerWidth, innerHeight, false);
   post.size(canvas.width, canvas.height);
   camera.aspect = innerWidth / innerHeight;
@@ -808,13 +855,8 @@ addEventListener('resize', () => { resized = true; });
 
 const down = (...codes) => codes.some(c => keys.has(c)) ? 1 : 0;
 function update(dt) {
-  let x = down('KeyD', 'ArrowRight') - down('KeyA', 'ArrowLeft') + stick.x;
-  let z = down('KeyS', 'ArrowDown') - down('KeyW', 'ArrowUp') + stick.y;
-  const k = Math.max(1, Math.hypot(x, z)), speed = (down('ShiftLeft', 'ShiftRight') ? 9 : 5) / k;
-  x *= speed; z *= speed;
-  const s = Math.sin(yaw), c = Math.cos(yaw);
-  physics.step(player, x * c + z * s, z * c - x * s, jump || keys.has('Space'), dt);
-  jump = false;
+  const x = down('KeyD', 'ArrowRight') - down('KeyA', 'ArrowLeft') + stick.x, z = down('KeyS', 'ArrowDown') - down('KeyW', 'ArrowUp') + stick.y;
+  if (advance(motion, player, physics, wish(x, z, down('ShiftLeft', 'ShiftRight'), yaw), jump || keys.has('Space'), dt)) jump = false;
 }
 
 let shown = 0, last = performance.now(), wasBird = null, told = 0, toldOver = null;
@@ -833,24 +875,32 @@ function frame(now) {
     camera.lookAt(6, 0, 56);
   } else {
     eyeY += (player.y - eyeY) * Math.min(1, dt * 14); // 上下樓梯時視線平順
-    camera.position.set(player.x, eyeY + EYE, player.z);
+    const [px, pz] = playing ? drawn(motion, player) : [player.x, player.z], sway = settings.bob * Math.min(1, Math.hypot(motion.vx, motion.vz) / WALK);
+    camera.position.set(px, eyeY + EYE + Math.sin(motion.stride * 4.2) * 0.028 * sway, pz);
     if (lift.phase === 'move' && cabin(lift, player) !== null) { const t = 1 - lift.clock / lift.time; camera.position.y += 0.03 * Math.sin(t * Math.PI * 2) * Math.sign(lift.from - lift.goal) + 0.0015 * Math.sin(now / 22); } // 起步、停下時的微微晃動
     camera.rotation.set(pitch, yaw, 0);
   }
   if (now - told > 120 || over !== toldOver) { told = now; toldOver = over; const text = over ? '和仁國小校園' : placeAt(player.x, player.y, player.z, world.rooms) + plantNear(); if ($('place').textContent !== text) $('place').textContent = text; drawMap(); } // 文字與小地圖每秒更新八次就夠
   for (const { mesh, reach, nx, nz } of labels) { const dx = camera.position.x - mesh.position.x, dz = camera.position.z - mesh.position.z; mesh.visible = dx * nx + dz * nz > 0 && Math.hypot(dx, dz) < (over ? 1e4 : reach); }
-  grass.follow(player.x, player.y, player.z, !over, fine);
+  grass.follow(player.x, player.y, player.z, !over, level.grass);
   sky.position.copy(camera.position); look3d.tick(now / 1000 % 1000);
   swingDoors(dt); lookForDoor(now);
   if (culling) culler.update(over);
-  draw(); watchSpeed(now);
+  draw(); watchSpeed(now); meter.frame(now); if (!queueDone) prime();
   requestAnimationFrame(frame);
 }
 
 scene.traverse(o => { if (o.material?.userData.uber) swaps.push([o, o.material, plainOf(o.material)]); });
 scene.updateMatrixWorld(true); scene.traverse(o => { if (o !== sky && o !== scene) o.matrixAutoUpdate = false; }); // 靜止的東西不必每格重算位置
 goTo(PLACES[0]);
-const culling = new URLSearchParams(location.search).get('cull') !== '0'; // ?cull=0：關掉遮擋剔除，對照用
-{ const q = new URLSearchParams(location.search).get('q'); chosen = !!q; setFine(q !== 'low'); }
-window.campus = { culler, lift, doors: world.doors, useDoor, player, goTo, look: (y, p) => { yaw = y; pitch = p; eyeY = player.y; }, PLACES, renderer, camera, draw }; // 測試與除錯用
+const culling = query.get('cull') !== '0'; // ?cull=0：關掉遮擋剔除，對照用
+setQuality(fromQuery(query.get('q')) ?? (fixed ? 'auto' : settings.quality)); if (fixed) Object.assign(settings, { fov: 72, bob: 0 }); // 固定畫質時用一致的視野，才能公平比較
+if (query.has('hud')) settings.hud = query.get('hud') !== '0'; applySettings(false);
+await stage('編譯畫面…', 0.88); resize(); resized = false;
+await Promise.race([renderer.compileAsync(scene, camera).catch(() => {}), new Promise(r => setTimeout(r, 8000))]);
+// 牌子與彩繪的貼圖趁空檔一張一張送進顯示卡，走到那裡時才不會頓一下
+let queueDone = false; const waiting = [...new Set((() => { const l = []; scene.traverse(o => l.push(o.material?.map)); return l; })().filter(t => t?.isCanvasTexture))];
+function prime() { if (!playing || !fine) return; const t = waiting.pop(); if (t) renderer.initTexture(t); else queueDone = true; }
+$('loading').hidden = true; $('play').hidden = false; $('play').disabled = false; document.body.classList.remove('loading');
+window.campus = { ready: performance.now(), loadMs: performance.now() - began, scene, motion, setQuality, settings, applySettings, get level() { return level.id; }, get scale() { return speed.scale; }, culler, lift, doors: world.doors, useDoor, player, goTo, look: (y, p) => { yaw = y; pitch = p; eyeY = player.y; }, PLACES, renderer, camera, draw }; // 測試與除錯用
 requestAnimationFrame(frame);
