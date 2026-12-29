@@ -33,14 +33,14 @@ export const COLORS = {
   step: 0xb4705c, solar: 0x27344d, roof: 0xe4e8e8, steel: 0x8d979c, green: 0x3f8f73,
   court: 0x2f8375, key: 0xc65345, sand: 0xeab676, purple: 0x5b5aa6, plaza: 0xa2686b, stoneGrey: 0x7d8083, stoneBeige: 0x9a9892, bandBrick: 0x9a5545, roofPale: 0xd9d6cc, benchWood: 0x4a322c,
   paving: 0xc2b6a2, asphalt: 0x6d7073, line: 0xf7f7f2, lawn: 0x9aa35c, garden: 0x6b8a4a,
-  track: 0x96414a, house1: 0xd8d2c6, house2: 0xb9b4ac, house3: 0xc9b8a0, house4: 0x9fae9f, window: 0x66757d, dark: 0x3a4148, trunk: 0x6b5140,
+  track: 0x9c4a40, house1: 0xd8d2c6, house2: 0xb9b4ac, house3: 0xc9b8a0, house4: 0x9fae9f, window: 0x66757d, dark: 0x3a4148, trunk: 0x6b5140,
   tile: 0xf1f1ec, facade: 0xeef0ee, facadePink: 0xdcab94, frameCream: 0xf0ead8, capGreen: 0x8b9a90, white: 0xf4f4ef, pink: 0xd0a696, concrete: 0xb9b6ad, block: 0x9ba0a4, shutter: 0xb4b8ba,
-  stainless: 0xc3c8ca, blueRoof: 0x7fb6da, teal: 0x4c8aa0, beam: 0xd9d0b4, gold: 0xc79a3a, orange: 0xe2902f, hedge: 0xa3b03c,
+  stainless: 0xc3c8ca, blueRoof: 0x7fb6da, gymRoof: 0xc6cdc6, teal: 0x4c8aa0, beam: 0xd9d0b4, gold: 0xc79a3a, orange: 0xe2902f, hedge: 0xa3b03c,
   glass2: 0x5f8f93, floor: 0x6b8274, palm: 0x5f7f45, hedgeDark: 0x4a6a3a, cone: 0x9be52f, red: 0xd2402f, yellow: 0xf0c230, mural: 0x7cc3e6, wood: 0xc79c63, classFloor: 0xd8cdb8, board: 0x2f5b49, screen: 0x1d2733,
   pinkTile: 0xf0bfb0, whiteTile: 0xe6e6e2, lilac: 0xc6c4d2, floorTile: 0xb0949a, terrazzo: 0xaaa59a, granite: 0xb8a9a0, glassBlock: 0x7f918f,
   sill: 0x87988a, cyan: 0x25b9c6, maroon: 0x4f2d2a, stepGrey: 0x9a958c, lime: 0x7fb03c, sofa: 0x5b93d6, paleBlue: 0xcfdbe4,
   roofDark: 0x55585a, skylight: 0x5f5e5a, matRed: 0x8a4a42, matGreen: 0x3f5148, cabin: 0xb4babd, roofUnder: 0xa4a9ab, aiBlue: 0x6a859c, soffit: 0x35506e, fascia: 0x9ba5b0, cream: 0xeae5d8, creamOut: 0xe6e4d2, blind: 0xd6d0bf, frost: 0x93c1c0, frostGrey: 0xa9b3b4, greenWall: 0x86c283, vinylWood: 0x87604f, floorWhite: 0xd3dbd8, pebble: 0xa7a59f, greyWood: 0xb09a86, deskBlue: 0x6fa9d0, deskYellow: 0xe3b04f, steelBlue: 0x8394a8, pinkRack: 0xc8407c, lavender: 0xd9d2ea, terrTile: 0xa3a39d, desk: 0xd9b27c, tableTop: 0xa8755f, curtain: 0xb8a69f, cabinet: 0x3f7fc0, grass: 0x8fa568, mint: 0xa8cdbf, washed: 0xcbc5bc, ceiling: 0xe2e1dc, lamp: 0xffffff, troffer: 0xffffff, acoustic: 0xfdfdfc, chips: 0x9c9c95, classGreen: 0x5a7664, maple: 0xe3c79c, chairTeal: 0x2f8577, glossBlack: 0x11141a, chair: 0x2450c4, lightGreen: 0x7fce8f, blockWhite: 0xebe7db, stage: 0x65393b, net: 0x2a3036, navy: 0x2f4a78, vinyl: 0xcfc8c1, epoxy: 0x84696d, rubber: 0x5b6468, soil: 0x7d6a52, brown: 0x8c7565, amber: 0xe0a035,
-  brickPath: 0xa3706d, brickGrey: 0x9b9c94, brickGreen: 0x93a08c, worn: 0xdcd6d2, leafFall: 0x9a6a45, bush: 0x4f8a3a, leafy: 0x5a9a4c, hedgeTop: 0x86a83f, benchGrey: 0x6a6460, fenceGreen: 0x2f6a4c, chain: 0x7f9a8c, playMat: 0x4a4e57, swingBlue: 0x2f4fb0, slideBlue: 0x2f6fd8, playWood: 0x6b4a3c, fireRed: 0xc03a4c, roofBrown: 0xa8674a, courtGreen: 0x4a8073, courtRed: 0xa8505a, padBlue: 0x24489a, coneOrange: 0xe8613a, gutter: 0x8a9a72, fieldGreen: 0x478478, fieldBlue: 0x4468c8, fieldPeach: 0xe0ab9b, diamond: 0xa78f93, orangeBrick: 0xd09a72, stageFloor: 0xa39e97, stageTeal: 0x3aa09c, gravel: 0xa9acb0, tyreGreen: 0x6f9270, tyreCream: 0xdcc58c, tyreBrown: 0x8a5446,
+  brickPath: 0xa3706d, brickGrey: 0x9b9c94, brickGreen: 0x93a08c, worn: 0xdcd6d2, leafFall: 0x9a6a45, bush: 0x4f8a3a, leafy: 0x5a9a4c, hedgeTop: 0x86a83f, benchGrey: 0x6a6460, fenceGreen: 0x2f6a4c, chain: 0x7f9a8c, playMat: 0x4a4e57, swingBlue: 0x2f4fb0, slideBlue: 0x2f6fd8, playWood: 0x6b4a3c, fireRed: 0xc03a4c, roofBrown: 0xa8674a, courtGreen: 0x4a8073, courtRed: 0xa8505a, padBlue: 0x24489a, coneOrange: 0xe8613a, gutter: 0x8a9a72, fieldGreen: 0x478478, fieldBlue: 0x4760a4, fieldPeach: 0xe0a46a, diamond: 0xa78f93, orangeBrick: 0xd09a72, stageFloor: 0xa39e97, stageTeal: 0x3aa09c, gravel: 0xa9acb0, tyreGreen: 0x6f9270, tyreCream: 0xdcc58c, tyreBrown: 0x8a5446,
   flagWhite: 0xf6f4ee, flagSky: 0x6fb0dc, flagGold: 0xecae45, flagNavy: 0x34449c, bldGreen: 0x4a7f45, bldGrey: 0xa39c98, bldTan: 0xc79c86, bldCream: 0xdcd2c0,
   avFloor: 0xb3aa9e, avRiser: 0x6e4c36, avPink: 0xc25a9e, avLilac: 0xc4bfcb, seatBlue: 0x3f6fae, seatNavy: 0x2c3f86, libBlue: 0x4a55b8, libBlue2: 0x343c92, libWood: 0x86604f, libGrey: 0x5d5d60, libGrey2: 0x6d6c6e, libGrey3: 0x565558, libNavy: 0x3a4660, shelfGrey: 0x8d8780, shelfYellow: 0xd9c43f,
   glassCream: 0xeef0cf, glassLime: 0xcbdc8a, glassTeal: 0x5fb3b8, glassBlueB: 0x3f78b8, glassLilac: 0xb0a0dc, glassPurple: 0x6a4fc0,
@@ -785,9 +785,9 @@ export function buildWorld() {
   for (let i = 0; i < 7; i++) { const x = 9.8 + i * 0.9; bar('wood', [x, 0, 51], [x + 0.2, 1.7, 51.6], 0.04); bar('wood', [x, 0, 52.2], [x + 0.2, 1.7, 51.6], 0.04); box('hedge', x - 0.1, x + 0.75, 0.9 + (i % 3) * 0.15, 1.6, 51.35, 51.85, false); }
   blocker(9.7, 15.8, 51, 52.2, 1.6);
   for (const [x, z] of [[17.6, 56], [16.6, 47.6], [17.1, 47.9]]) { rod('red', [x, 0, z], [x, 0.7, z], 0.17, 0.03); rod('white', [x, 0.36, z], [x, 0.48, z], 0.1, 0.075); }
-  paint('lawn', -70, 22, 81, 128);
+  paint('lawn', -71, 23.4, 81, 128.4);
 
-  // 4 羽球館：灰色砌塊矮牆、抿石子扶壁、上半部開放掛網、藍色山形屋頂
+  // 4 羽球館：灰色砌塊矮牆、抿石子扶壁、上半部開放掛網、山形屋頂（2025 年正射影像是淺灰白色，不是早期照片的藍色）
   {
     const X0 = 24.5, X1 = 60, Z0 = 20, Z1 = 39.5, bay = (X1 - X0) / 7, ridge = 29.75;
     paint('floor', 26, X1, Z0, Z1, 3);
@@ -889,7 +889,7 @@ export function buildWorld() {
     const STRIP = i => 25.4 + i * 4.74; // 採光帶的位置，每坡八道
     for (const s of [-1, 1]) {
       const zc = ridge + s * half / 2;
-      beam('blueRoof', [42.25, 8.6, zc], [38, 0.12, len], [s * tilt, 0, 0]);
+      beam('gymRoof', [42.25, 8.6, zc], [38, 0.12, len], [s * tilt, 0, 0]);
       for (let i = 0; i <= 7; i++) beam('beam', [X0 + i * bay, 8.3, zc], [0.2, 0.35, len - 0.6], [s * tilt, 0, 0]);
       // 依空拍照：對面那一坡越過屋脊往上延伸 2.2 公尺，再折下來貼回這一坡；南坡在第 2、4、6 道，北坡在第 3、5、7 道
       const tan = Math.tan(tilt), top = 8.66 + tan * half / 2, E2 = 2.2, F = 7.3, own = dz => top - tan * dz;
@@ -898,8 +898,8 @@ export function buildWorld() {
         const x = STRIP(i), raised = i > 0 && i < 7 && (i % 2 === 1) === (s > 0), other = i > 0 && i < 7 && !raised;
         if (raised) {
           const hi = [E2, top + tan * E2], lo = [F, own(F) + 0.06];
-          slab('blueRoof', x, 4.5, [-0.3, top - tan * 0.3 + 0.03], hi, 0.1); slab('blueRoof', x, 4.5, hi, lo, 0.1); slab('blueRoof', x, 4.54, [E2 - 0.06, hi[1]], [E2 + 0.06, hi[1]], 0.05, 0.06);
-          for (const dx of [-2.2, 2.14]) for (const [a, b] of [[[0, top], hi], [hi, lo]]) polys.push({ color: 'blueRoof', points: [[x + dx, ridge + s * a[0]], [x + dx + 0.06, ridge + s * a[0]], [x + dx + 0.06, ridge + s * b[0]], [x + dx, ridge + s * b[0]]], y0: [a, a, b, b].map(p => own(p[0]) - 0.02), y1: [a, a, b, b].map(p => p[1] - 0.02) });
+          slab('gymRoof', x, 4.5, [-0.3, top - tan * 0.3 + 0.03], hi, 0.1); slab('gymRoof', x, 4.5, hi, lo, 0.1); slab('gymRoof', x, 4.54, [E2 - 0.06, hi[1]], [E2 + 0.06, hi[1]], 0.05, 0.06);
+          for (const dx of [-2.2, 2.14]) for (const [a, b] of [[[0, top], hi], [hi, lo]]) polys.push({ color: 'gymRoof', points: [[x + dx, ridge + s * a[0]], [x + dx + 0.06, ridge + s * a[0]], [x + dx + 0.06, ridge + s * b[0]], [x + dx, ridge + s * b[0]]], y0: [a, a, b, b].map(p => own(p[0]) - 0.02), y1: [a, a, b, b].map(p => p[1] - 0.02) });
           const at = k => [hi[0] + (lo[0] - hi[0]) * k, hi[1] + (lo[1] - hi[1]) * k]; slab('skylight', x, 0.55, at(0.08), at(0.82), 0.05, 0.07);
           slab('skylight', x, 0.55, [0.1, top + 0.1 * tan + 0.03], [E2 - 0.3, top + (E2 - 0.3) * tan + 0.03], 0.05, 0.07);
         } else slab('skylight', x, 0.55, [other ? 0 : 0.5, own(other ? 0 : 0.5)], [8, own(8)], 0.05, 0.04);
@@ -949,10 +949,11 @@ export function buildWorld() {
   for (const z of [104, 107, 110]) { box('white', 69.9, 73.4, 0.75, 2.7, z - 0.95, z + 0.95); box('block', 73.5, 74.8, 0.45, 1.95, z - 0.9, z + 0.9); box('dark', 74.8, 74.83, 1.15, 1.8, z - 0.75, z + 0.75, false); for (const x of [70.7, 74.1]) for (const s of [-0.9, 0.9]) rod('screen', [x, 0.42, z + s - 0.1], [x, 0.42, z + s + 0.1], 0.38); } // 餐車
 
   // 8 操場與中央彩色球場
-  tracks.push({ cx: -25.2, cz: 104, half: 22.8, outer: 22.4, inner: 16.5 });
-  paint('track', -71, 36, 81.6, 87.5);
-  for (let i = 0; i <= 6; i++) paint('line', -71, 36, 81.61 + i * 0.97, 81.67 + i * 0.97, 4);
-  paint('track', 29, 31, 87.5, 116, 2); paint('concrete', 28, 32, 116, 125, 2); paint('court', 28.6, 31.4, 117, 124, 3); // 跳遠場
+  // 位置與大小依 2025 年國土測繪中心正射影像量測（誤差約 0.5–1 公尺；實際跑道相對校舍約有 0.9 度的偏轉，這裡取平均）
+  tracks.push({ cx: -23.9, cz: 105.3, half: 24.1, outer: 22.6, inner: 16 });
+  paint('track', -72, 36.8, 82.7, 89.3);
+  for (let i = 0; i <= 6; i++) paint('line', -72, 36.8, 82.71 + i * 1.087, 82.77 + i * 1.087, 4);
+  paint('track', 29, 31, 89.3, 116, 2); paint('concrete', 28, 32, 116, 125, 2); paint('court', 28.6, 31.4, 117, 124, 3); // 跳遠場
   // 11 遊戲場：深色安全地墊、溜滑梯組；旁邊另有攀爬架
   const mat = (x0, x1, z0, z1) => paint('dark', x0, x1, z0, z1, 3);
   box('rubber', 24.5, 31.3, -0.1, 0.1, 49, 56); for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) box((i + j) % 2 ? 'matRed' : 'matGreen', 24.55 + i * 0.96, 25.51 + i * 0.96, 0.1, 0.12, 49.05 + j * 0.985, 50.035 + j * 0.985, false);
@@ -1100,11 +1101,11 @@ export const PLACES = [
   { name: '中庭', area: [-62.5, -15.5, 6.5, 18.4], spawn: [-47.5, 12.4, -Math.PI / 2] },
   { name: '風雨球場（羽球館）', area: [22.5, 61, 18.5, 41.3], spawn: [56, 30, Math.PI / 2] },
   { name: 'AI 中心', area: [56, 88.9, -33, -9], spawn: [60.6, -28.9, -1.84] },
-  { name: '籃球場', area: [-62, -31.5, 50, 77], spawn: [-46.7, 75, 0] },
+  { name: '籃球場', area: [-64.6, -31.9, 49.8, 76.5], spawn: [-48.4, 75.6, 0] },
   { name: '兒童遊戲區', area: [-20.8, 1.6, 50.4, 63], spawn: [-17.8, 53, -1.7] },
   { name: '司令台', area: [-19.7, -5.3, 72, 81.5], spawn: [-12.5, 92, 0] },
   { name: '草地', area: [31, 74, 52, 82.5], spawn: [52, 78, 0] },
-  { name: '操場', area: [-69, 36, 81.5, 127], spawn: [-22, 118, 0] },
+  { name: '操場', area: [-72, 37, 82.6, 128], spawn: [-22, 118, 0] },
   { name: '兒童遊戲區（正門旁）', area: [16, 26, -20, -12] },
   { name: '幼兒園遊戲區', area: [-75.8, -68, 42.6, 66.2], spawn: [-66.4, 45.6, 0.9] },
   { name: '停車場', area: [-76, -64, -31, 41.7], spawn: [-68.3, 39, 0] },

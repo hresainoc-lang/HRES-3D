@@ -90,7 +90,7 @@ const PATTERNS = {
   paver: [0.22, 0.11, 1, 0.4, 0.4], pebbleWhite: [0.11, 0.09, 1, 0.6, 0.15], pebbleDark: [0.1, 0.08, 1, 0.6, 0.4], darkWood: [0.09, 1e4, 0, 0.15, 0.1], deck: [1e4, 0.15, 0, 0.45, 0.06], moon: [0.05, 0.05, 0, 0.2, 0.02], rock: [0.07, 0.03, 1, 0, 0.45], blueMetal: [1e4, 0.22, 0, 0.45, 0.04], grassBlock: [0.24, 0.12, 1, 0.5, 0.3], louvre: [0.11, 1e4, 0, 0.75, 0.1], gridTile: [0.15, 0.15, 0, 0.82, 0.05], stepDark: [0.02, 0.02, 0, 0, 0.45], ageStone: [0.02, 0.02, 0, 0, 0.3],
   zebra: [1e4, 0.16, 0, 0.5, 0.12], brickPath: [0.22, 0.11, 1, 0.38, 0.3], brickGrey: [0.22, 0.11, 1, 0.38, 0.16], brickGreen: [0.22, 0.11, 1, 0.38, 0.12], playMat: [0.5, 0.5, 0, 0.25, 0.1], orangeBrick: [0.24, 0.07, 1, 0.35, 0.18], stageFloor: [0.02, 0.02, 0, 0, 0.3], gravel: [0.05, 0.05, 0, 0, 0.45], diamond: [0.3, 0.3, 0, 0.3, 0.3], track: [0.03, 0.03, 0, 0, 0.18], courtGreen: [3, 3, 0, 0, 0.05], fieldGreen: [3, 3, 0, 0, 0.06], hedge: [0.055, 0.055, 2, 0, 0], leafy: [0.055, 0.055, 2, 0, 0], hedgeDark: [0.06, 0.06, 2, 0, 0], bush: [0.055, 0.055, 2, 0, 0], hedgeTop: [0.05, 0.05, 2, 0, 0], chain: [0.08, 0.08, 0, 0.5, 0.05],
   avFloor: [1.2, 0.16, 1, 0.12, 0.2], libWood: [1.2, 0.12, 1, 0.16, 0.18], oakFloor: [1.2, 0.15, 1, 0.14, 0.14], vinylTile: [0.45, 0.45, 0, 0.18, 0.08], tileBlue: [0.45, 0.45, 0, 0.18, 0.08], tileCream: [0.45, 0.45, 0, 0.18, 0.08], tileTeal: [0.45, 0.45, 0, 0.18, 0.08], marble: [0.03, 0.03, 0, 0, 0.5], glassLight: [0.19, 0.19, 0, 0.3, 0.12], ceilPanel: [0.6, 0.6, 0, 0.25, 0.03], plaid: [0.09, 0.09, 0, 0.3, 0.25],
-  block: [0.4, 0.2, 1, 0.3, 0.08], shutter: [1e4, 0.11, 0, 0.45, 0], blueRoof: [0.45, 1e4, 0, 0.18, 0], solar: [1, 1.7, 0, -1.3, 0.06],
+  block: [0.4, 0.2, 1, 0.3, 0.08], shutter: [1e4, 0.11, 0, 0.45, 0], blueRoof: [0.45, 1e4, 0, 0.18, 0], solar: [1, 1.7, 0, -1.3, 0.06], gymRoof: [0.45, 1e4, 0, 0.18, 0.03],
 };
 const surfaces = new Map();
 function surface(color, side = THREE.FrontSide) {
@@ -747,7 +747,7 @@ base.width = mapCanvas.width; base.height = mapCanvas.height;
     g.closePath(); g.stroke();
   }
   for (const b of world.boxes) if (['slab', 'roof'].includes(b.color)) rect('wall', b.x0, b.x1, b.z0, b.z1);
-  rect('blueRoof', 23.5, 61, 19, 40.5); rect('steel', 42.4, 68, 86, 119);
+  rect('gymRoof', 23.5, 61, 19, 40.5); rect('steel', 42.4, 68, 86, 119);
   for (const { points, color } of world.polys) {
     g.fillStyle = hex(color); g.beginPath(); points.forEach(([x, z]) => g.lineTo(mx(x), mz(z))); g.fill();
   }

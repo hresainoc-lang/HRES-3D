@@ -69,7 +69,7 @@ export function buildOutdoor(kit) {
     for (const [i, x] of [-16.9, -8.3, -4.8, 3.6, 8.2, 12.6].entries()) for (let k = 0; k < 3; k++) lumps.push({ color: k % 2 ? 'hedgeTop' : 'bush', at: [x + k * 0.42, 0.24 + (k % 2) * 0.1, 50.1 - (i + k) % 2 * 0.15], size: [0.36, 0.34, 0.3], rot: i + k });
   }
   const bench = (x, z, w = 1.9, c = 'benchGrey') => { flat(c, x - w / 2, x + w / 2, 0.4, 0.47, z - 0.2, z + 0.2); for (const s of [-1, 1]) flat('concrete', x + s * w * 0.32 - 0.09, x + s * w * 0.32 + 0.09, 0, 0.4, z - 0.15, z + 0.15); blocker(x - w / 2, x + w / 2, z - 0.2, z + 0.2, 0.47); };
-  for (let i = 0; i < 6; i++) bench(-57.3 + i * 4.5, 49.45); bench(-16.3, 49.7);
+  for (const x of [-58.1, -52.8, -48.3, -43.8, -38.9, -34.8]) bench(x, 49.45); bench(-16.3, 49.7);
   const string = (a, b, sag = 0.5, off = 0) => { // 一串旗：繩子加三角旗，顏色照順序輪
     const L = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.round(L / 0.62), ry = Math.atan2(a[2] - b[2], b[0] - a[0]), P = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t];
     for (let i = 0; i < 6; i++) bar('white', P(i / 6), P((i + 1) / 6), 0.012);
@@ -129,10 +129,10 @@ export function buildOutdoor(kit) {
   // ---- 籃球場：藍色護墊、不鏽鋼三角架、透明籃板；墨綠地面、暗紅禁區 ----
   const seg = (cx, cz, r, q0, q1, n, layer = 4, w = 0.06) => { for (let i = 0; i < n; i++) { const q = q0 + (q1 - q0) * (i + 0.5) / n; beam('line', [cx + r * Math.sin(q), 0.02 * layer - 0.02, cz + r * Math.cos(q)], [Math.abs(q1 - q0) * r / n + 0.02, 0.05, w], [0, q, 0]); } };
   const L = (x0, x1, z0, z1, layer = 4) => paint('line', x0, x1, z0, z1, layer);
-  paint('courtGreen', -62, -31.5, 50.1, 77.2, 2);
-  for (const c of [-54.45, -39.05]) {
-    const W = 7.25, za = 51.3, zb = 76; L(c - W, c + W, za - 0.03, za + 0.03); L(c - W, c + W, zb - 0.03, zb + 0.03); for (const s of [-W, W]) L(c + s - 0.03, c + s + 0.03, za, zb);
-    L(c - W, c + W, 63.62, 63.68); rod('courtRed', [c, 0, 63.65], [c, 0.052, 63.65], 1.75); seg(c, 63.65, 1.75, 0, N * 2, 28);
+  paint('courtGreen', -64.6, -31.9, 49.8, 76.5, 2); // 依 2025 年正射影像：兩座球場的中線、邊線與禁區
+  for (const c of [-56.5, -40.3]) {
+    const W = 7.4, za = 50.15, zb = 74.85, zc = 62.5; L(c - W, c + W, za - 0.03, za + 0.03); L(c - W, c + W, zb - 0.03, zb + 0.03); for (const s of [-W, W]) L(c + s - 0.03, c + s + 0.03, za, zb);
+    L(c - W, c + W, zc - 0.03, zc + 0.03); rod('courtRed', [c, 0, zc], [c, 0.052, zc], 1.75); seg(c, zc, 1.75, 0, N * 2, 28);
     for (const [z, d] of [[za, 1], [zb, -1]]) {
       const Z = (a, b) => d > 0 ? [z + a, z + b] : [z - b, z - a], f = d > 0 ? 0 : N;
       paint('courtRed', c - 2.45, c + 2.45, ...Z(0, 5.8), 3); for (const s of [-2.45, 2.45]) L(c + s - 0.03, c + s + 0.03, ...Z(0, 5.8)); L(c - 2.45, c + 2.45, ...Z(5.77, 5.83));
@@ -153,23 +153,23 @@ export function buildOutdoor(kit) {
   for (const [x, z, s] of [[-65.8, 53, 0.8], [-66.4, 58.6, 0.7], [-65.6, 63.4, 0.9], [-66.2, 69.2, 1], [-60, 79.3, 1], [-53, 79.4, 1.05], [-46, 79.2, 1], [-39, 79.4, 1.05]]) tree(x, z, s, z > 78 ? 22 + ((x | 0) % 2 ? 1 : 0) : 0);
 
   // ---- 操場：暗紅跑道旁的排水溝；彩色球場的線與壘包 ----
-  for (const [a, b, g0] of [[87.55, 88.7, 88.05], [119.35, 120.5, 119.75]]) { paint('gutter', -45.6, -2.4, a, b, 4.5); for (let x = -43; x < -3; x += 4.6) { paint('screen', x, x + 0.9, g0 - 0.2, g0 + 0.25, 5); for (let i = 0; i < 9; i++) paint('steel', x + 0.06 + i * 0.095, x + 0.09 + i * 0.095, g0 - 0.18, g0 + 0.23, 5.5); } }
+  for (const [a, b, g0] of [[89.35, 90.5, 89.85], [120.1, 121.25, 120.5]]) { paint('gutter', -45.6, -2.4, a, b, 4.5); for (let x = -43; x < -3; x += 4.6) { paint('screen', x, x + 0.9, g0 - 0.2, g0 + 0.25, 5); for (let i = 0; i < 9; i++) paint('steel', x + 0.06 + i * 0.095, x + 0.09 + i * 0.095, g0 - 0.18, g0 + 0.23, 5.5); } }
   const frame = (x0, x1, z0, z1) => { L(x0, x1, z0 - 0.04, z0 + 0.04, 7); L(x0, x1, z1 - 0.04, z1 + 0.04, 7); for (const x of [x0, x1]) L(x - 0.04, x + 0.04, z0, z1, 7); };
-  paint('fieldGreen', -47.5, 0, 88.7, 119.35, 4);
+  paint('fieldGreen', -47.2, 0.4, 90.5, 120.1, 4);
   for (const [x, a, b] of [[-35.2, 'fieldPeach', 'fieldBlue'], [-11.7, 'fieldBlue', 'fieldPeach']]) { // 兩端的ㄇ字形色塊只到罰球區，中段兩側是綠色；兩個球場顏色相反
-    for (const [c, z0, z1] of [[a, 91, 99.2], [b, 109, 117.4]]) { paint(c, x - 8.1, x + 8.1, z0, z1, 5); if (c === 'fieldBlue') frame(x - 8.1, x + 8.1, z0, z1); }
-    paint(b, x - 4.9, x + 4.9, 94.2, 104, 6); paint(a, x - 4.9, x + 4.9, 104, 114, 6);
-    frame(x - 4.9, x + 4.9, 94.2, 114); L(x - 4.9, x + 4.9, 103.96, 104.04, 7); seg(x, 104, 1.1, 0, N * 2, 24, 7.2);
-    for (const [q, z] of [[x - 8.1, 91], [x + 8.1, 91]]) paint('line', q - 0.25, q + 0.25, z - 0.25, z + 0.25, 7.6);
+    for (const [c, z0, z1] of [[a, 92.5, 100.5], [b, 110.5, 118.7]]) { paint(c, x - 8.1, x + 8.1, z0, z1, 5); if (c === 'fieldBlue') frame(x - 8.1, x + 8.1, z0, z1); }
+    paint(b, x - 4.9, x + 4.9, 95.5, 105.6, 6); paint(a, x - 4.9, x + 4.9, 105.6, 115.7, 6);
+    frame(x - 4.9, x + 4.9, 95.5, 115.7); L(x - 4.9, x + 4.9, 105.56, 105.64, 7); seg(x, 105.6, 1.1, 0, N * 2, 24, 7.2);
+    for (const [q, z] of [[x - 8.1, 92.5], [x + 8.1, 92.5]]) paint('line', q - 0.25, q + 0.25, z - 0.25, z + 0.25, 7.6);
   }
-  for (const [x, solid, open] of [[-26, 107.8, 100.6], [-2.6, 101.2, 108.4]]) { rod('white', [x, 0, solid], [x, 0.105, solid], 1.05); seg(x, solid, 1.05, 0, N * 2, 24, 6.2); seg(x, open, 1.05, 0, N * 2, 24, 6.2); }
-  for (let i = 0; i < 5; i++) for (const [x, c] of [[-30 + i * 1.2, 'amber'], [-6 + i * 1.6, 'white']]) paint(c, x, x + 0.07, 82.8 + (i % 2) * 0.97, 83.5 + (i % 2) * 0.97, 4.5);
+  for (const [x, solid, open] of [[-27.1, 109.2, 102], [-3.7, 102.6, 109.8]]) { rod('fieldPeach', [x, 0, solid], [x, 0.105, solid], 1.05); seg(x, solid, 1.05, 0, N * 2, 24, 6.2); seg(x, open, 1.05, 0, N * 2, 24, 6.2); }
+  for (let i = 0; i < 5; i++) for (const [x, c] of [[-30 + i * 1.2, 'amber'], [-6 + i * 1.6, 'white']]) paint(c, x, x + 0.07, 83.9 + (i % 2) * 1.087, 84.7 + (i % 2) * 1.087, 4.5);
 
   { // 西彎道上的起跑線與搶道虛線（依網路上的操場照片；位置是估計）。q 從正北往西數
-    const at = (r, q) => [-48 - r * Math.sin(q), 104 - r * Math.cos(q)], R0 = 16.5, W = 5.9 / 6;
+    const at = (r, q) => [-48 - r * Math.sin(q), 105.3 - r * Math.cos(q)], R0 = 16, W = 6.6 / 6;
     const mark = (c, p, q, w, y) => beam(c, [(p[0] + q[0]) / 2, y, (p[1] + q[1]) / 2], [Math.hypot(q[0] - p[0], q[1] - p[1]), 0.01, w], [0, -Math.atan2(q[1] - p[1], q[0] - p[0]), 0]);
     for (let i = 0; i < 6; i++) for (const [q0, step] of [[0.3, 0.17], [1.75, 0.09]]) { const q = q0 + i * step; mark('line', at(R0 + i * W + 0.05, q), at(R0 + (i + 1) * W - 0.05, q), 0.06, 0.086); }
-    for (const [c, q0, span] of [['line', 0.12, 0.75], ['line', 0.2, 0.75], ['amber', 0.02, 0.8]]) for (let i = 0; i < 34; i++) { const t = i / 34, u = t + 0.014, r = v => R0 + 0.1 + 5.7 * v ** 1.6; mark(c, at(r(t), q0 + span * t), at(r(u), q0 + span * u), 0.06, c === 'line' ? 0.08 : 0.074); }
+    for (const [c, q0, span] of [['line', 0.12, 0.75], ['line', 0.2, 0.75], ['amber', 0.02, 0.8]]) for (let i = 0; i < 34; i++) { const t = i / 34, u = t + 0.014, r = v => R0 + 0.1 + 6.3 * v ** 1.6; mark(c, at(r(t), q0 + span * t), at(r(u), q0 + span * u), 0.06, c === 'line' ? 0.08 : 0.074); }
   }
 
   // ---- 籃球場東南角的旗桿台：黃磚台座、混凝土壓頂與兩端台階，中間一根高旗桿，兩旁剩短樁 ----
@@ -185,7 +185,7 @@ export function buildOutdoor(kit) {
   // ---- 司令台 ----
   {
     const X0 = -17.3, X1 = -7.7, C = -12.5, B = 73, F = 81.1, G = 1;
-    paint('diamond', -22.5, -2.5, 78, 81.6, 2);
+    paint('diamond', -22.5, -2.5, 78, 82.7, 2);
     box('stageFloor', -19.6, -5.4, 0, G, B, 78.3); box('orangeBrick', X0 + 0.35, X1 - 0.35, 0, G - 0.12, 78.3, F); box('orangeBrick', X0, X1, 0, G - 0.12, 78.3, F - 0.35); for (const x of [X0 + 0.35, X1 - 0.35]) rod('orangeBrick', [x, 0, F - 0.35], [x, G - 0.12, F - 0.35], 0.35);
     box('granite', X0 - 0.03, X1 + 0.03, G - 0.12, G, 78.3, F - 0.35); box('granite', X0 + 0.35, X1 - 0.35, G - 0.12, G, F - 0.35, F + 0.03); for (const x of [X0 + 0.35, X1 - 0.35]) rod('granite', [x, G - 0.12, F - 0.35], [x, G, F - 0.35], 0.38);
     for (const s of [-1, 1]) {
