@@ -6,11 +6,9 @@
 export const OFFICES = ['總務處', '輔導室', '教務處', '學務處'];
 export const OFFICE_DOORS = [[14.85, 20.55, 23, 28.3], [14.85, 20.55, 23, 28.3]];
 const windowRuns = (doors, a, b) => { const out = []; for (const d of [...doors, Infinity]) { const e = Math.min(b, d - 0.62); if (e - a > 1.25) out.push([a, e]); a = d + 0.62; } return out; };
-export const FLOOR0 = 0.9;  // 一樓地板高（正門有一段紅磚階梯）
-export const FLOOR_H = 3.6; // 樓層高
-const SLAB = 0.3;
+import { FLOOR0, FLOOR_H, SLAB, RAIL, LAYER } from './standard.js';
+export { FLOOR0, FLOOR_H };
 const CORRIDOR = 3;
-const RAIL = 1.1;
 
 import { fillCollision } from './solid.js';
 import { buildGuard } from './guard.js';
@@ -72,7 +70,7 @@ export function buildWorld() {
   const box = (color, x0, x1, y0, y1, z0, z1, solid = true) => {
     if (x1 - x0 > 1e-3 && y1 - y0 > 1e-3 && z1 - z0 > 1e-3) boxes.push({ color, x0, x1, y0, y1, z0, z1, solid });
   };
-  const paint = (color, x0, x1, z0, z1, layer = 1) => box(color, x0, x1, -0.1, 0.02 * layer, z0, z1, false);
+  const paint = (color, x0, x1, z0, z1, layer = 1) => box(color, x0, x1, -0.1, LAYER * layer, z0, z1, false);
   // 凸多邊形的碰撞：切成最多 0.2 公尺的細條，最後一條剛好停在邊上
   const solidPoly = (pts, h, low = 0) => {
     const zs = pts.map(q => q[1]), from = Math.min(...zs), n = Math.ceil((Math.max(...zs) - from) / 0.2), wide = (Math.max(...zs) - from) / n;

@@ -1,11 +1,13 @@
 // 場景驗證的各項檢查。每一項都先用格子索引找出鄰近的構件，再做精確的幾何判斷；外框重疊本身不算異常。
 import { dot, gap, gridOf, inside, middle, planes, shape, size } from './parts.js';
 
+import { APART } from '../src/standard.js';
+
 export const LEVELS = { error: '嚴重', warn: '疑似', minor: '輕微', ok: '通過' };
 export const RULES = {
   TOUCH: 0.021,     // 相距 2 公分內視為有接觸
   SAME: 0.0015,     // 同向的兩個面相距 1.5 公釐內：任何距離都會閃
-  NEAR: 0.0045,     // 4.5 公釐內：約 100 公尺外開始閃（24 位元深度、近平面 0.14 公尺）
+  NEAR: APART,     // 4.5 公釐內：約 100 公尺外開始閃（24 位元深度、近平面 0.14 公尺）
   NEAR_FINE: 0.0025, // 小零件（中間邊 < 7 公分或最長邊 < 30 公分）最遠只畫到 63 公尺，那裡的深度精度是 1.7 公釐
   PATCH: 0.0006,    // 重疊的面積至少 6 平方公分才算看得到
   SLIVER: 0.008,    // 重疊的寬度至少 8 公釐
@@ -27,7 +29,7 @@ export function topAt(p, x, z) {
 }
 
 export function validate({ world, parts, trees = [], place = () => '', only = null }) {
-  const issues = [], stats = {}, began = Date.now(), grid = gridOf(parts), seen = p => p.kind !== 'block' && !p.off;
+  const issues = [], passed = [], stats = {}, began = Date.now(), grid = gridOf(parts), seen = p => p.kind !== 'block' && !p.off;
   const outdoors = world.pits ?? [];
   const inPit = (x, z) => outdoors.some(q => x >= q[0] && x <= q[1] && z >= q[2] && z <= q[3]);
   const report = (type, level, at, list, why, fix, more = {}) => {
@@ -129,7 +131,7 @@ export function validate({ world, parts, trees = [], place = () => '', only = nu
       const wide = Math.max(...s.filter((_, i) => i !== k)), deep = -gap(w, o); if (deep < 0.02) continue;
       const at = [0, 1, 2].map(i => i === k ? (w.min[i] + w.max[i]) / 2 : (Math.max(w.min[i], o.min[i]) + Math.min(w.max[i], o.max[i])) / 2); cut.set(`${o.id}|${w.id}`, { w, o, at, front, back, wide });
     } }, 0, seen);
-    const joints = {}; stats.cuts = cut.size; for (const { w, o, at, front, back } of cut.values()) { const why = joint(o, w); if (why) { joints[why] = (joints[why] ?? 0) + 1; continue; } report('穿模', 'warn', at, [o, w], `從牆或樓板的兩面各露出 ${(front * 100).toFixed(0)}、${(back * 100).toFixed(0)} 公分`, '縮短或移開，讓它停在牆面上'); }
+    const joints = {}; stats.cuts = cut.size; for (const { w, o, at, front, back } of cut.values()) { const why = joint(o, w); if (why) { joints[why] = (joints[why] ?? 0) + 1; passed.push({ at: at.map(v => round(v)), why }); continue; } report('穿模', 'warn', at, [o, w], `從牆或樓板的兩面各露出 ${(front * 100).toFixed(0)}、${(back * 100).toFixed(0)} 公分`, '縮短或移開，讓它停在牆面上'); }
     stats.joints = joints;
     return n;
   });
@@ -143,7 +145,7 @@ export function validate({ world, parts, trees = [], place = () => '', only = nu
   });
   stats.ms = Date.now() - began;
   const order = { error: 0, warn: 1, minor: 2 }; issues.sort((a, b) => order[a.level] - order[b.level] || a.type.localeCompare(b.type)); const used = new Map(); for (const i of issues) { const n = used.get(i.id) ?? 0; used.set(i.id, n + 1); if (n) i.id += `.${n}`; }
-  return { issues, stats };
+  return { issues, stats, passed };
 }
 
 // 允許的接合。回傳規則名稱代表合理，null 代表要列出來。o：穿過去的構件，w：被穿過的牆或板

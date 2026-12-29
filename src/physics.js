@@ -1,5 +1,6 @@
 // 玩家與方塊碰撞。玩家是直立長方體，可以自動跨上 0.35 公尺以內的台階。
-const RADIUS = 0.28, HEIGHT = 1.65, STEP = 0.35, CELL = 5, EPS = 1e-4;
+import { BODY, GROUND } from './standard.js';
+const { RADIUS, HEIGHT } = BODY, { STEP } = GROUND, CELL = 5, EPS = 1e-4;
 export const EYE = 1.5;
 
 // pits：地下室的範圍 [x0, x1, z0, z1]，那裡的地面不是 y = 0

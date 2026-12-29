@@ -1,11 +1,6 @@
 // 地面層的碰撞由看得見的形狀推導，不必每加一個花盆、球場就另外手寫一塊。
 // 只補「看得到、碰得到卻沒有碰撞」的東西；已經有碰撞的一律不動。回傳補上的方塊數。
-export const GROUND = {
-  BASE: 0.06,  // 底部在這個高度以下才算放在地面上
-  LIP: 0.065,  // 高於這個厚度，腳就要踩在上面（低於它的標線、地磚看不出陷入）
-  STEP: 0.35,  // 物理系統能直接跨上的高度
-  FOOT: 0.28,  // 窄於這個寬度的收邊、標線不算站立面
-};
+import { GROUND } from './standard.js';
 export function fillCollision({ boxes, rods, lumps, polys }, solidPoly) {
   const { BASE, LIP, STEP, FOOT } = GROUND, before = boxes.length, solid = boxes.filter(b => b.solid && b.y0 < 0.5), CELL = 4, cells = new Map(), at = v => Math.floor(v / CELL);
   for (const b of solid) if (b.x1 - b.x0 < 200) for (let i = at(b.x0); i <= at(b.x1); i++) for (let j = at(b.z0); j <= at(b.z1); j++) { const k = i * 4096 + j; cells.has(k) ? cells.get(k).push(b) : cells.set(k, [b]); }

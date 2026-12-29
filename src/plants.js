@@ -1,7 +1,7 @@
 // 校園植物：依「校園植物尋寶圖」的 38 種植物建模與配置。
 // 花、葉、果實的形狀與顏色參考學習單；花果不分季節一起顯示，方便辨認。
 
-import { CARD } from './foliage.js';
+export const CARD = { oval: 2.7, whorl: 2.5, pinnate: 1.9, needle: 1.7 }; // 卡片邊長是葉片大小的幾倍
 
 // form 樹形；h 樹高、w 樹冠半徑（公尺）；leaf [形狀, 大小, 顏色]；bloom 花、fruit 果 [形狀, 大小, 顏色, 數量]；bark 樹皮
 const S = (name, form, h, w, leaf, bloom, fruit, bark = 0x7a6552) => ({ name, form, h, w, leaf, bloom, fruit, bark });

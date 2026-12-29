@@ -38,7 +38,7 @@ export function checkWalk({ parts, physics, spawns, pits, place = () => '', tree
     if (over) note(sinks, over.id, s, over, up - s.y);
   }
   const add = (type, level, { s, p, n }, why, fix) => issues.push({ id: `${type}-${p?.id ?? ''}@${Math.round(s.x * 2)},${Math.round(s.y * 2)},${Math.round(s.z * 2)}`, type, level, area: place(s.x, s.y, s.z), at: [s.x, s.y, s.z].map(v => Math.round(v * 100) / 100), parts: p ? [{ id: p.id, name: `${p.color}（${p.kind}）`, src: p.src, min: p.min, max: p.max }] : [], why, fix, count: n, status: '未修復' });
-  for (const e of through.values()) { const d = size(e.p); add('穿過實體', (d[1] < 0.15 && Math.max(d[0], d[2]) < 0.6) || (Math.min(d[0], d[2]) < 0.045 && e.p.min[1] > e.s.y + 0.3 && e.p.max[1] > e.s.y + 1.9) ? 'minor' : size(e.p).reduce((a, b) => a * b) > 0.15 ? 'error' : 'warn', e, `人可以走進這個看得見的構件（${e.n} 個位置）`, '補上碰撞，或把構件移開走道'); } // 椅面、鞦韆座板、吊著的布簾會動，刻意不擋路：列為輕微
+  for (const e of through.values()) { const d = size(e.p); add('穿過實體', (d[0] * d[1] * d[2] < 0.03 && Math.max(...d) < 0.75) || (Math.min(d[0], d[2]) < 0.045 && e.p.min[1] > e.s.y + 0.3 && e.p.max[1] > e.s.y + 1.9) ? 'minor' : size(e.p).reduce((a, b) => a * b) > 0.15 ? 'error' : 'warn', e, `人可以走進這個看得見的構件（${e.n} 個位置）`, '補上碰撞，或把構件移開走道'); } // 椅子、鞦韆座板、吊著的布簾會動，刻意不擋路：列為輕微
   for (const e of floats.values()) add('腳下懸空', e.v > 0.2 ? 'error' : 'warn', e, `站立處的可見表面在腳下 ${(e.v * 100).toFixed(0)} 公分（${e.n} 個位置）`, '讓碰撞高度與可見表面一致');
   for (const e of sinks.values()) add('腳陷入', twig(e.p) || (e.v < 0.1 && Math.min(size(e.p)[0], size(e.p)[2]) < 0.7) ? 'minor' : e.v > 0.2 ? 'error' : 'warn', e, `腳陷入可見表面 ${(e.v * 100).toFixed(0)} 公分（${e.n} 個位置）`, '讓碰撞高度與可見表面一致');
   for (const [x, y, z, to] of falls) if (y - to > 2.5) add('高處墜落', 'error', { s: { x, y, z }, p: null, n: 1 }, `從這裡走出去會直接掉落 ${(y - to).toFixed(1)} 公尺`, '補上樓板或欄杆的碰撞');
@@ -54,5 +54,5 @@ export function checkWalk({ parts, physics, spawns, pits, place = () => '', tree
   }
   for (const { b, all, empty, spot } of air) add('空氣牆', empty / all > 0.8 ? 'error' : 'warn', { s: { x: spot[0], y: spot[1], z: spot[2] }, p: b, n: empty }, `看不見的碰撞方塊旁有 ${empty}／${all} 個位置碰得到卻看不到東西`, '縮小碰撞方塊，或補上看得見的構件');
   for (const [x, y, z] of lost.slice(0, 20)) add('掉出場景', 'error', { s: { x, y, z }, p: null, n: 1 }, '往下沒有任何可以站的地方', '補上地板碰撞');
-  return { issues, cells: cells.length, falls: falls.length, fell: falls.slice(0, 5), ms: Date.now() - began };
+  return { issues, cells: cells.length, spots: cells, falls: falls.length, fell: falls.slice(0, 5), ms: Date.now() - began };
 }
