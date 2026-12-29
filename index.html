@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>和仁校園 3D</title>
+<meta name="claude:search" content="可以走動的 3D 校園場景，有白磁磚拱門、三棟教學大樓、羽球館、AI 中心和操場。用鍵盤滑鼠或觸控在校門廣場、三棟教學大樓、球場和操場之間走動，可以俯瞰全校、看小地圖或直接前往各地點。">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<style>
+:root { color-scheme: only light; --cream: #f3eee2; --ink: #26302e; --brick: #a5452f; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #a9d3ea; }
+body { font: 16px/1.5 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; color: var(--ink);
+  -webkit-user-select: none; user-select: none; touch-action: none; }
+canvas { display: block; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; outline: none; }
+.hud { position: fixed; z-index: 2; }
+#place { top: 12px; left: 12px; background: var(--ink); color: var(--cream); padding: 6px 14px; border-radius: 6px; font-weight: 700; font-size: 18px; max-width: calc(100vw - 180px); }
+#map { top: 12px; right: 12px; border-radius: 6px; border: 2px solid var(--ink); background: #7f9a5e; width: 140px; height: 142px; }
+#tools { left: 12px; top: 60px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+button { font: inherit; font-weight: 700; min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: var(--cream); color: var(--ink); cursor: pointer; }
+#room { grid-column: 1 / -1; font: inherit; font-weight: 700; min-height: 44px; border: 0; border-radius: 6px; padding: 0 10px; background: var(--brick); color: #fff; }
+#room optgroup, #room option { background: #fff; color: var(--ink); }
+button:hover { background: #fff; }
+button:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; }
+#list { max-height: calc(100vh - 180px); overflow-y: auto; touch-action: pan-y; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#list[hidden] { display: none; }
+#list button { font-size: 15px; padding: 0 12px; }
+#plants { width: 220px; max-height: calc(100vh - 340px); max-height: calc(100dvh - 340px); min-height: 180px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; display: grid; gap: 4px; background: var(--ink); padding: 6px; border-radius: 6px; }
+#plants[hidden] { display: none; }
+#plants button { display: flex; align-items: center; gap: 10px; padding: 0 10px; font-size: 15px; text-align: left; }
+#plants b { min-width: 1.6em; text-align: right; color: var(--brick); font-variant-numeric: tabular-nums; }
+#plants button[aria-current=true] { background: var(--brick); color: #fff; }
+#plants button[aria-current=true] b { color: #fff; }
+#hint { bottom: 14px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--cream); padding: 6px 14px; border-radius: 6px; font-size: 14px; width: max-content; max-width: 94vw; text-align: center; pointer-events: none; }
+#stick, #jump { display: none; }
+.touch #stick { display: block; left: 24px; bottom: 28px; width: 124px; height: 124px; border-radius: 50%; background: #26302e66; border: 3px solid var(--cream); }
+#knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px; border-radius: 50%; background: var(--cream); }
+.touch #jump { display: block; right: 24px; bottom: 44px; width: 84px; height: 84px; border-radius: 50%; }
+.touch #hint { display: none; }
+#act { bottom: 62px; left: 50%; transform: translateX(-50%); background: var(--brick); color: #fff; }
+#act[hidden], .over #act { display: none; }
+#lift { bottom: 84px; left: 50%; transform: translateX(-50%); display: grid; grid-template-columns: repeat(4, 80px); gap: 8px; }
+.touch #lift { bottom: 172px; }
+#lift[hidden], .over #lift { display: none; }
+#lift p { grid-column: 1 / -1; margin: 0; background: var(--ink); color: var(--cream); padding: 4px 12px; border-radius: 6px; text-align: center; font-size: 14px; }
+#lift button { min-height: 52px; padding: 0; }
+#lift button[aria-current=true] { background: var(--brick); color: #fff; }
+#lift button:disabled { opacity: .55; cursor: default; }
+@media (max-height: 540px) { /* 手機橫拿：按鈕排成一列，不疊到搖桿 */
+  #tools { flex-direction: row; flex-wrap: wrap; max-width: calc(100vw - 170px); }
+  #plants { order: 1; max-height: calc(100vh - 124px); max-height: calc(100dvh - 124px); min-height: 0; }
+  #list { order: 1; max-height: calc(100vh - 124px); max-height: calc(100dvh - 124px); }
+}
+.listing #stick { display: none; }
+.over #hint, .over #stick, .over #jump { display: none; }
+#start { position: fixed; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; padding: 24px 20px max(9vh, 88px); text-align: center; }
+#start[hidden] { display: none; }
+#start h1 { margin: 0; font-size: clamp(32px, 7vw, 52px); line-height: 1.1; color: #fff; text-shadow: 0 2px 0 var(--ink), 0 4px 18px #0009; }
+#start p { margin: 0; background: var(--ink); color: var(--cream); padding: 8px 16px; border-radius: 6px; max-width: 34em; }
+#start button { background: var(--brick); color: #fff; font-size: 20px; min-height: 56px; padding: 0 36px; }
+#credit { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 14px; background: #fff; color: #5b6462; font-size: 14px; }
+#start #credit button { background: none; color: #1f5fae; font: inherit; font-weight: 400; min-height: 0; padding: 6px 2px; text-decoration: underline; }
+#notice { background: #fff; max-width: 34em; border: 0; border-radius: 8px; padding: 20px 24px; color: var(--ink); line-height: 1.7; }
+#notice::backdrop { background: #0008; }
+#notice h2 { margin: 0 0 8px; font-size: 20px; }
+#notice ul { margin: 0 0 16px; padding-left: 1.3em; }
+</style>
+</head>
+<body class="over">
+<canvas id="view" tabindex="0" aria-label="3D 校園場景"></canvas>
+<div id="place" class="hud">載入中…</div>
+<canvas id="map" class="hud" width="280" height="284" aria-label="校園小地圖"></canvas>
+<div id="tools" class="hud">
+  <button id="bird">俯瞰全校</button>
+  <button id="go" aria-expanded="false" aria-controls="list">前往…</button>
+  <button id="herb" aria-expanded="false" aria-controls="plants">植物尋寶圖</button>
+  <div id="plants" role="group" aria-label="校園植物列表" hidden></div>
+  <button id="fine">畫質：精細</button>
+  <div id="list" hidden><select id="room" aria-label="前往教室或處室"><option value="">選教室或處室…</option></select></div>
+</div>
+<div id="stick" class="hud"><div id="knob"></div></div>
+<button id="jump" class="hud">跳</button>
+<div id="lift" class="hud" hidden role="group" aria-label="電梯樓層"><p id="liftsay" aria-live="polite"></p><button>地下一樓</button><button>1 樓</button><button>2 樓</button><button>3 樓</button></div>
+<button id="act" class="hud" hidden></button>
+<div id="hint" class="hud">W A S D 移動　滑鼠轉視角　Shift 跑步　空白鍵跳　E 開關門　P 植物列表　Esc 放開滑鼠</div>
+<div id="start">
+  <h1>和仁校園</h1>
+  <p id="how">在校園裡走一走，看看哪裡跟真的學校不一樣。走到門前可以開門、關門；中棟東側的電梯可以搭到地下一樓和各樓層。</p>
+  <button id="play">走進校園</button>
+  <div id="credit">© 2026 和仁國小資訊組 ・ 歡迎非營利教學使用 ・ <button id="rights" type="button">版權與授權說明</button></div>
+</div>
+<dialog id="notice" aria-labelledby="noticeTitle">
+  <h2 id="noticeTitle">版權與授權說明</h2>
+  <ul>
+    <li>本網頁的 3D 校園模型與程式由和仁國小資訊組擁有，歡迎非營利的教學使用，請註明出處。商業使用請先取得和仁國小資訊組同意。</li>
+    <li>模型依照片與平面圖製作，部分尺寸、位置與室內陳設是推測的，不代表學校的正式圖面。</li>
+    <li>校名、校徽、彩繪與海報圖樣的權利屬於學校或原作者。</li>
+    <li>3D 顯示使用開放原始碼的 three.js（MIT 授權）。</li>
+  </ul>
+  <button id="close" type="button">關閉</button>
+</dialog>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
