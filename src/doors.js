@@ -76,6 +76,10 @@ export function leaf({ style, w, h }) {
     P('screen', 0, w, 0.02, h); for (const [p, q] of [[0.15, 0.95], [1.1, h - 0.12]]) P('dark', 0.09, w - 0.09, p, q, 0.027); knob('steel', 1.02);
   } else if (style === 'lift') { // 電梯門：不鏽鋼，對開
     P('shutter', 0, w, 0.005, h); P('steel', 0.06, 0.075, 0.1, h - 0.1, 0.024); P('dark', w - 0.008, w - 0.001, 0.005, h - 0.005, 0.0235);
+  } else if (style === 'stall') { // 整修後廁所隔間：淺木紋美耐板、鋁邊
+    P('laminate', 0, w, 0.02, h, 0.013); for (const [p, q] of [[0, 0.012], [w - 0.012, w]]) P('steel', p, q, 0.02, h, 0.016); P('dark', w - 0.06, w - 0.03, 0.92, 1.04, 0.026); for (const k of [0.25, h - 0.25]) P('shutter', 0, 0.03, k - 0.05, k + 0.05, 0.02);
+  } else if (style === 'woodSlide') { // 無障礙廁間的木紋橫拉門
+    P('greyWood', 0, w, 0.02, h); P('dark', w - 0.1, w - 0.07, 0.85, 1.25, 0.035);
   } else { P('white', 0, w, 0.02, h); P('steel', 0.08, w - 0.08, 0.1, 0.14, 0.026); knob('dark', 1); } // 素面白門
   return out;
 }

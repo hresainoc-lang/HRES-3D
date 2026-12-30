@@ -24,6 +24,7 @@
 
 ## 文件
 
+- `docs/RESTROOM_AUDIT.md` 廁所盤點、`docs/RENOVATION_HISTORY.md` 整修時間軸、`docs/LATEST_CAMPUS_RESEARCH.md` 最新資料、`docs/PHOTO_COMPARISON.md` 照片比對、`docs/CAMPUS_UPDATE_REPORT.md` 更新報告、`docs/TEACHER_PHOTO_REQUEST.md` 補拍清單
 - `docs/GEOMETRY_REPORT.md` 幾何與碰撞報告、`docs/PATROL_REPORT.md` 相機巡檢、`docs/WALL_REPORT.md` 多餘牆體、`docs/BUILDING_RULES.md` 構件接合規範、`docs/validation/issues.csv` 異常清單
 
 - `docs/TEACHER_VERIFICATION.md`：**要請老師確認的事項**
@@ -43,6 +44,7 @@
 - `src/doors.js`：可以開關的門（位置、樣式、開關與碰撞）。E 鍵、點一下或畫面上的按鈕操作
 - `src/presumed.js`：還沒有照片的房間，擺設是推測的
 - `src/office.js`：中棟一樓大辦公室與兩側通道
+- `src/restrooms.js`：教室大樓兩端的男廁、女廁（東側依整修後照片，其餘示意，見 docs/RESTROOM_AUDIT.md）
 - `src/toilets.js`：大辦公室兩側通道旁的男廁、女廁
 - `src/look.js`：畫面質感（材質紋理與反光、小物件圓角、室內外光線差、牆角暗影、色調）
 - `src/standard.js` 共用尺寸基準、`src/solid.js` 地面碰撞、`src/shape.js` 多邊形法線

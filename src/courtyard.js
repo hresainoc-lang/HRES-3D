@@ -10,6 +10,7 @@ export function buildCourtyard({ FLOOR0, FLOOR_H, SLAB, RAIL, BACK, box, beam, b
   // ---- 地面：西邊水泥鋪面、中間紅灰磚、東邊泥土花圃 ----
   paint('washed', -58, -45, F0, B0); paint('paver', -45, -32.6, F0, B0); paint('soil', -32.6, -15.5, F0, B0); paint('garden', -32.6, -17, F0, 8.2, 2); paint('garden', -24, -17, 16.8, B0, 2);
   paint('concrete', -45.2, -44.9, F0, B0, 2); paint('concrete', -32.75, -32.5, F0, B0, 3); for (const z of [7.5, B0 - 1.05]) paint('concrete', -45, -35.6, z, z + 0.12, 2);
+  disc('concrete', -51.3, 12.4, 2.6, 0, 0.04, 0, Math.PI * 2, 40); disc('washed', -51.3, 12.4, 2.54, 0, 0.06, 0, Math.PI * 2, 40); // 水泥地上的圓形分割線（2026-11-21 照片）
   for (const s of [0, 1]) { // 兩側草地、鐵收邊、卵石帶：靠前棟是白卵石，靠後棟是黑卵石
     const m = z => s ? F0 + B0 - z : z, pts = [[-57.7, 7.9], [-49.7, 7.9], [-48.9, 8.4], [-49.3, 9.4], [-51.4, 10.4], [-54, 10.7], [-57.7, 10.7]].map(([x, z]) => [x, m(z)]);
     polys.push({ color: 'garden', points: pts, y0: 0, y1: 0.07 });
@@ -82,7 +83,7 @@ export function buildCourtyard({ FLOOR0, FLOOR_H, SLAB, RAIL, BACK, box, beam, b
   disc('terrazzo', X1 - 0.01, C, R - 0.2, y2, y2 + 0.012, 0, Math.PI, 20);
   for (let z = G0; z < G1; z += 0.3) { const w = Math.sqrt(Math.max(0, R * R - Math.max((z - C) ** 2, (z + 0.3 - C) ** 2))); for (const y of [y2, r2]) if (w) block(X1, X1 + w, z, z + 0.3, y - SLAB, y); } // 陽台地板的碰撞
   for (const [y, h] of [[y2, RAIL], [r2, 0.9]]) {
-    arcs.push({ color: 'lilac', x: X1, z: C, r: R, from: 0, to: Math.PI, y0: y - 0.45, y1: y + h }, { color: y === y2 ? 'pinkTile' : 'lilac', x: X1, z: C, r: R - 0.16, from: 0, to: Math.PI, y0: y, y1: y + h });
+    arcs.push({ color: 'whiteTile', x: X1, z: C, r: R, from: 0, to: Math.PI, y0: y - 0.45, y1: y + h }, { color: y === y2 ? 'pinkTile' : 'whiteTile', x: X1, z: C, r: R - 0.16, from: 0, to: Math.PI, y0: y, y1: y + h });
     for (let i = 0; i < 20; i++) { const q = (i + 0.5) * Math.PI / 20, a = X1 + (R - 0.08) * Math.sin(q), b = C + (R - 0.08) * Math.cos(q); beam('sill', [a, y + h + 0.03, b], [Math.PI / 20 * R + 0.02, 0.06, 0.26], [0, q, 0]); block(a - 0.15, a + 0.15, b - 0.15, b + 0.15, y, y + h + 0.05); }
   }
   const parapet = (x, o, z0, z1, y, h, foot) => { // 外白內粉的矮牆；o：外側方向
@@ -106,7 +107,7 @@ export function buildCourtyard({ FLOOR0, FLOOR_H, SLAB, RAIL, BACK, box, beam, b
     const RO = 4.05, RI = 2.95, cy = 4.18, lim = Math.asin(2.62 / RO), end = 0.6, q = lim + (Math.PI - lim - end) * (i + 0.5) / 14, m = (RO + RI) / 2, w = (Math.PI - lim - end) / 14; // 下端伸到圓台面上，重量才有地方落
     const P = (r, d = 0) => [X1 + 0.3 + d, cy + r * Math.cos(q), C + s * r * Math.sin(q)];
     beam('moon', P(m), [0.08, RO - RI, w * RO + 0.03], [s * q, 0, 0]); for (const r of [RO, RI]) beam('steel', P(r), [0.12, 0.05, w * r + 0.06], [s * q, 0, 0]);
-    beam('lilac', P(m + 0.28 * Math.sin(i * 1.4)), [0.1, 0.05, w * m * 0.9], [s * (q + 0.5 * Math.cos(i * 1.4)), 0, 0]); if (i % 3 === 1) beam('lilac', P(m - 0.2 * Math.sin(i)), [0.1, 0.05, w * m * 0.7], [s * (q - 0.7), 0, 0]);
+    beam('white', P(m + 0.28 * Math.sin(i * 1.4)), [0.1, 0.05, w * m * 0.9], [s * (q + 0.5 * Math.cos(i * 1.4)), 0, 0]); if (i % 3 === 1) beam('white', P(m - 0.2 * Math.sin(i)), [0.1, 0.05, w * m * 0.7], [s * (q - 0.7), 0, 0]);
   }
   for (const s of [-1, 1]) for (const y of [1.45, 4.25, 7.1]) { const r = 4.05, z = C + s * Math.sqrt(Math.max(0, r * r - (y - 4.18) ** 2)), post = C + s * 2.72; flat('steel', X1 - 0.02, X1 + 0.3, y - 0.05, y + 0.05, Math.min(post, C + s * 2.86), Math.max(post, C + s * 2.86)); flat('steel', X1 + 0.24, X1 + 0.3, y - 0.05, y + 0.05, Math.min(post, z - s * 0.4), Math.max(post, z - s * 0.4)); } // 圓環鎖在兩根柱子上的鐵件
   // 圓形平台：水泥圓盤、褐色木棧板、最外圈水泥階
@@ -116,9 +117,9 @@ export function buildCourtyard({ FLOOR0, FLOOR_H, SLAB, RAIL, BACK, box, beam, b
 
   // 連廊兩端：北端白牆的圓鏡、洗手台、機器人門板；南端不鏽鋼門框與磁磚洗手台
   {
-    const z = F0 - 3; flat('white', -63, -62, y1, y1 + H, z, z + 0.03); flat('white', -60.6, -59.1, y1, y1 + H, z, z + 0.03); flat('white', -62, -60.6, y1 + 2.3, y1 + H, z, z + 0.03);
-    signs.push({ mural: 'robot', x: -60.1, y: y1 + 1.05, z: z + 0.05, ry: 0, w: 0.9, h: 2.05 });
-    for (const x of [-61.92, -59.35]) { rod('steel', [x, y1 + 1.55, z + 0.03], [x, y1 + 1.55, z + 0.06], 0.23); rod('window', [x, y1 + 1.55, z + 0.06], [x, y1 + 1.55, z + 0.066], 0.2); box('white', x - 0.4, x + 0.25, y1 + 0.72, y1 + 0.86, z + 0.03, z + 0.5); for (const q of [-0.2, 0.05]) flat('steel', x + q, x + q + 0.03, y1 + 0.86, y1 + 1.02, z + 0.08, z + 0.2); }
+    const z = F0 - 3; for (const [a, b, h] of [[-63, -62.2, 0], [-61.4, -60.6, 0], [-59.8, -59.1, 0], [-62.2, -61.4, 2.3], [-60.6, -59.8, 2.3]]) flat('white', a, b, y1 + h, y1 + H, z, z + 0.03); // 男、女廁各一個門口
+    signs.push({ mural: 'robot', x: -61, y: y1 + 1.05, z: z + 0.05, ry: 0, w: 0.76, h: 1.9 });
+    for (const x of [-62.41, -59.4]) { rod('steel', [x, y1 + 1.55, z + 0.03], [x, y1 + 1.55, z + 0.06], 0.17); rod('window', [x, y1 + 1.55, z + 0.06], [x, y1 + 1.55, z + 0.066], 0.15); box('white', x - 0.18, x + 0.18, y1 + 0.72, y1 + 0.86, z + 0.03, z + 0.5); for (const q of [-0.015]) flat('steel', x + q, x + q + 0.03, y1 + 0.86, y1 + 1.02, z + 0.08, z + 0.2); }
   }
   trough(-62.33, -61.6, B0 + 3, -1, 0.7); trough(-60, -58.6, B0 + 3, -1, 0.7); flat('steel', -61.6, -59.95, y1 + 2.3, y1 + 2.85, B0 + 2.93, B0 + 2.99); flat('mint', -59.7, -58.9, y1 + 1.1, y1 + 1.75, B0 + 2.96, B0 + 3.045);
 
@@ -153,8 +154,8 @@ export function buildCourtyard({ FLOOR0, FLOOR_H, SLAB, RAIL, BACK, box, beam, b
   }
   rod('concrete', [-74.3, -0.06, -17], [-74.3, 0.2, -17], 1.02); rod('steel', [-74.3, 0.2, -17], [-74.3, 2.7, -17], 0.95); for (const h of [0.7, 1.3, 1.9, 2.5]) rod('shutter', [-74.3, h, -17], [-74.3, h + 0.05, -17], 1); rod('shutter', [-74.3, 2.7, -17], [-74.3, 2.95, -17], 0.95, 0.3); blocker(-75.3, -73.3, -18, -16, 3); // 不鏽鋼水塔
   // 建築旁的小葉欖仁與修剪過的七里香
-  for (const z of [-5, 0.2, 11, 13.9, 16.9, 23.2, 27]) trees.push([-64.7, z, 0.9 + (z & 3) * 0.05, 0, 14]);
-  for (const [z, s] of [[22, 0.7], [24.6, 0.75], [26, 0.7], [33.4, 0.8], [35, 0.75]]) trees.push([-63.7, z, s, 0, 37]);
+  for (const z of [-5, 0.2, 11, 13.9, 16.9, 23.2, 27]) trees.push([z > 5 && z < 20 ? -64.7 : -65.1, z, z > 5 && z < 20 ? 0.9 + (z & 3) * 0.05 : 0.72, 0, 14]); // 貼著大樓的幾棵樹冠小一點，枝葉才不會穿進廁所
+  for (const [z, s] of [[22, 0.5], [24.6, 0.52], [26, 0.5], [33.4, 0.8], [35, 0.75]]) trees.push([-63.7, z, s, 0, 37]);
   for (const [x, z] of [[-63.9, -23], [-63.9, -16.5], [-63.9, -11]]) trees.push([x, z, 0.95, 0, 21]);
   for (let z = -12; z < 38; z += 7) trees.push([-78.6, z, 1.15, 0, 0]);
 }
