@@ -60,7 +60,7 @@ function exits({ box, flat, door }) {
     for (const [c, z, q, lo] of [['wall', 40, 40.15, Y], ['whiteTile', 40.15, 40.2, 0]]) { box(c, w0, m - HALFDOOR, lo, 3.9, z, q); box(c, m + HALFDOOR, w1, lo, 3.9, z, q); box(c, m - HALFDOOR, m + HALFDOOR, DOOR, 3.9, z, q); }
     for (const x of [m - HALFDOOR, m + HALFDOOR - 0.04]) flat('dark', x, x + 0.04, 0, DOOR, 39.98, 40.23); flat('dark', m - HALFDOOR, m + HALFDOOR, DOOR - 0.04, DOOR, 39.98, 40.23);
     for (const s of [-1, 1]) door({ x: m + s * (HALFDOOR - 0.04), z: 40.18, y: 0, w: HALFDOOR - 0.045, h: DOOR - 0.05, dir: [-s, 0], into: [0, 1], swing: 1.75, style: 'iron', pair: `basement${m}`, open: false });
-    flat('white', m - 0.3, m + 0.3, 3.0, 3.06, 39.3, 39.42); flat('lamp', m - 0.28, m + 0.28, 2.98, 3.0, 39.31, 39.41); flat('steel', m - 0.01, m + 0.01, 3.06, 3.9, 39.35, 39.37);
+    flat('white', m - 0.3, m + 0.3, 3.0, 3.06, 39.3, 39.42); flat('lamp', m - 0.28, m + 0.28, 2.98, 3.0, 39.31, 39.41); flat('steel', m - 0.01, m + 0.01, 3.06, 4.2, 39.35, 39.37);
   }
 }
 
@@ -99,7 +99,7 @@ export function buildBasement({ box, arcs, polys, top, rod, door }) {
   for (const [a, b] of [[V0, S0], [S1, V1]]) { wall(a, b, 37.15, 37.35); flat('wall', a, b, 0, top, 37.13, 37.15); }
   for (const s of [-1, 1]) { const x = s < 0 ? S0 : S1; box('wall', Math.min(x, x + s * 0.2), Math.max(x, x + s * 0.2), Y, 0, 37.35, 40.2); flat('wall', Math.min(x, x - s * 0.07), Math.max(x, x - s * 0.07), Y, top, 37.13, 40); const e = s < 0 ? -7.36 : 8.06; box('wall', e, e + 0.1, Y, top, 40, 40.3); }
   arcs.push({ color: 'wall', x: CX, z: CZ, r: 16.9, from: -Q, to: Q, y0: Y, y1: top });
-  for (const [a, b] of [[-0.44, -0.27], [0.27, 0.44]]) arcs.push({ color: 'glassLight', x: CX, z: CZ, r: 16.87, from: a, to: b, y0: 0.75, y1: 3.75 }, { color: 'tile', x: CX, z: CZ, r: 16.85, from: a, to: b, y0: 0.67, y1: 0.75 });
+  for (const [a, b] of [[-0.44, -0.27], [0.27, 0.44]]) arcs.push({ color: 'glassLight', x: CX, z: CZ, r: 16.885, from: a, to: b, y0: 0.75, y1: 3.75 }, { color: 'tile', x: CX, z: CZ, r: 16.87, from: a, to: b, y0: 0.67, y1: 0.75 });
   for (let i = 0; i < 48; i++) { // 弧牆的碰撞
     const p = [i, i + 1].map(k => { const q = -Q + 2 * Q * k / 48; return [CX + 16.95 * Math.sin(q), CZ + 16.95 * Math.cos(q)]; });
     box(null, Math.min(p[0][0], p[1][0]), Math.max(p[0][0], p[1][0]), Y, top, Math.min(p[0][1], p[1][1]) - 0.05, Math.max(p[0][1], p[1][1]) + 0.1);

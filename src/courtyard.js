@@ -13,7 +13,7 @@ export function buildCourtyard({ FLOOR0, FLOOR_H, SLAB, RAIL, BACK, box, beam, b
   for (const s of [0, 1]) { // 兩側草地、鐵收邊、卵石帶：靠前棟是白卵石，靠後棟是黑卵石
     const m = z => s ? F0 + B0 - z : z, pts = [[-57.7, 7.9], [-49.7, 7.9], [-48.9, 8.4], [-49.3, 9.4], [-51.4, 10.4], [-54, 10.7], [-57.7, 10.7]].map(([x, z]) => [x, m(z)]);
     polys.push({ color: 'garden', points: pts, y0: 0, y1: 0.07 });
-    pts.slice(0, 5).forEach((p, i) => { const q = pts[i + 1]; if (i < 5) bar('steel', [p[0], 0.05, p[1]], [q[0], 0.05, q[1]], 0.07); });
+    pts.slice(0, 5).forEach((p, i) => { const q = pts[i + 1]; if (i < 5) bar('steel', [p[0] + (i ? 0 : 0.012), 0.05, p[1]], [q[0], 0.05, q[1]], 0.07); });
     flat(s ? 'pebbleDark' : 'pebbleWhite', -57.9, -48.6, -0.1, 0.045, Math.min(m(F0 + 0.05), m(7.88)), Math.max(m(F0 + 0.05), m(7.88)));
     flat('maroon', -57.9, -49.9, 0, 0.3, Math.min(m(F0 + 0.02), m(F0 + 0.14)), Math.max(m(F0 + 0.02), m(F0 + 0.14)));
   }
@@ -23,11 +23,11 @@ export function buildCourtyard({ FLOOR0, FLOOR_H, SLAB, RAIL, BACK, box, beam, b
     const x = -39.6, z = 12.45, R = 2.15, r = 1.45;
     arcs.push({ color: 'darkWood', x, z, r: R - 0.04, from: 0, to: Math.PI * 2, y0: 0, y1: 0.42 }, { color: 'dark', x, z, r: r + 0.03, from: 0, to: Math.PI * 2, y0: 0, y1: 0.42 });
     disc('soil', x, z, r + 0.02, 0, 0.16); disc('asphalt', x, z, R + 0.3, 0, 0.035);
-    for (let i = 0; i < 52; i++) { const q = i * Math.PI / 26, c = (R + r) / 2; beam(i % 5 ? 'darkWood' : 'maroon', [x + c * Math.sin(q), 0.44, z + c * Math.cos(q)], [2 * Math.PI * c / 52 - 0.012, 0.05, R - r], [0, q, 0]); if (i % 2) beam('maroon', [x + (R - 0.02) * Math.sin(q), 0.21, z + (R - 0.02) * Math.cos(q)], [0.02, 0.42, 0.03], [0, q, 0]); }
+    for (let i = 0; i < 52; i++) { const q = i * Math.PI / 26, c = (R + r) / 2; beam(i % 5 ? 'darkWood' : 'maroon', [x + c * Math.sin(q), i % 5 ? 0.44 : 0.447, z + c * Math.cos(q)], [2 * Math.PI * c / 52 - 0.012, 0.05, R - r], [0, q, 0]); if (i % 2) beam('maroon', [x + (R - 0.02) * Math.sin(q), 0.21, z + (R - 0.02) * Math.cos(q)], [0.02, 0.42, 0.03], [0, q, 0]); }
     solidPoly(arcPoints(x, z, R, 0, Math.PI * 2, 20), 0.46); block(x - 0.95, x + 0.95, z - 0.95, z + 0.95, 0, 1.15);
     lumps.push({ color: 'rock', at: [x - 0.62, 0.42, z + 0.5], size: [0.72, 0.5, 0.52], rot: 0.5 }, { color: 'rock', at: [x + 0.62, 0.46, z + 0.38], size: [0.62, 0.55, 0.5], rot: -0.6 }, { color: 'rock', at: [x + 0.1, 0.4, z - 0.75], size: [0.6, 0.45, 0.42], rot: 0.1 });
     for (let i = 0; i < 22; i++) { const q = i * 0.29 + (i % 3) * 0.06, c = 1.2 + (i % 4) * 0.05; lumps.push({ color: i % 3 ? 'pebble' : 'cream', at: [x + c * Math.sin(q), 0.19, z + c * Math.cos(q)], size: [0.1 + (i % 3) * 0.02, 0.06, 0.07], rot: q }); }
-    trees.push([x, z - 0.1, 0.52, 0.42, 12]);
+    trees.push([x, z - 0.1, 0.56, 0.16, 12]);
   }
 
   // ---- 花圃的樹、燈柱、藍色浪板 ----
@@ -89,27 +89,28 @@ export function buildCourtyard({ FLOOR0, FLOOR_H, SLAB, RAIL, BACK, box, beam, b
     const X = (a, b) => [Math.min(x + o * a, x + o * b), Math.max(x + o * a, x + o * b)];
     box('whiteTile', ...X(-0.1, 0.02), foot, y + h, z0, z1); box('pinkTile', ...X(-0.2, -0.1), y, y + h, z0, z1); flat('sill', ...X(-0.24, 0.06), y + h, y + h + 0.06, z0, z1); flat('sill', ...X(-0.215, -0.2), y + 0.012, y + 0.12, z0, z1);
   };
-  parapet(X0, -1, 9.4, B0, y1, 0.9, 0); parapet(X1, 1, F0, G0, y1, 0.9, 0); parapet(X1, 1, G1, B0, y1, 0.9, 0);
+  parapet(X0, -1, 9.4, B0, y1, 0.9, 0); parapet(X1, 1, F0, G0 - 0.2, y1, 0.9, 0); parapet(X1, 1, G1 + 0.2, B0, y1, 0.9, 0);
   parapet(X0, -1, F0, B0, y2, RAIL, y2 - 0.45);
   box('whiteTile', -63.06, X0, y2 - 0.45, y2 + RAIL, F0 - 0.02, F0 + 0.06); box('pinkTile', -62.85, X0 + 0.2, y2, y2 + RAIL, F0 - 0.08, F0 - 0.02); flat('sill', -63.09, X0 + 0.24, y2 + RAIL, y2 + RAIL + 0.06, F0 - 0.12, F0 + 0.1); box('whiteTile', -63.06, X0, 0, y1 + 0.9, F0 - 0.02, F0 + 0.22); // 前棟西端比連廊寬半公尺：用一道轉角矮牆把兩邊接起來
-  parapet(X1, 1, F0, G0, y2, RAIL, y2 - 0.45); parapet(X1, 1, G1, B0, y2, RAIL, y2 - 0.45);
-  for (const [x, a, b] of [[X0 - 0.02, F0, B0], [X1 - 0.12, F0, G0], [X1 - 0.12, G1, B0]]) { box('whiteTile', x, x + 0.14, r2 - 0.45, r2 + 0.9, a, b); flat('sill', x - 0.05, x + 0.19, r2 + 0.9, r2 + 0.96, a, b); }
+  parapet(X1, 1, F0, G0 - 0.2, y2, RAIL, y2 - 0.45); parapet(X1, 1, G1 + 0.2, B0, y2, RAIL, y2 - 0.45);
+  for (const [x, a, b] of [[X0 - 0.02, F0, B0], [X1 - 0.12, F0, G0 - 0.2], [X1 - 0.12, G1 + 0.2, B0]]) { box('whiteTile', x, x + 0.14, r2 - 0.45, r2 + 0.9, a, b); flat('sill', x - 0.05, x + 0.19, r2 + 0.9, r2 + 0.96, a, b); }
   for (const y of [y1, y2]) {
     for (const z of [9.2, C - 0.2, G1 - 0.05]) box('whiteTile', X0 - 0.02, X0 + 0.4, y, y + H, z, z + 0.4);
     for (const z of [G0 - 0.4, G1]) { box('postGrey', X1 - 0.42, X1 + 0.02, y, y + H, z, z + 0.4); if (y === y1) flat('steelBlue', X1 - 0.43, X1 + 0.03, y, y + 1.15, z - 0.01, z + 0.41); }
     for (const z of [F0 + 0.35, B0 - 0.7]) box('whiteTile', X1 - 0.38, X1 + 0.02, y, y + H, z, z + 0.35);
-    for (const z of [9.2, G0 - 0.4, G1, B0 - 0.6]) flat('white', X0 + 0.02, X1 - 0.02, y + H - 0.35, y + H, z + 0.05, z + 0.35); flat('white', X1 - 0.35, X1 - 0.02, y + H - 0.4, y + H, G0, G1);
+    for (const z of [G0 - 0.4, G1, B0 - 0.6]) flat('white', X0 + 0.02, X1 - 0.02, y + H - 0.35, y + H, z + 0.05, z + 0.35); flat('white', X1 - 0.35, X1 - 0.02, y + H - 0.4, y + H, G0, G1);
     for (const z of [8, C, 16.6]) { flat('dark', -60.5, -60, y + H - 0.1, y + H, z - 0.25, z + 0.25); flat('ceiling', -60.45, -60.05, y + H - 0.115, y + H - 0.1, z - 0.2, z + 0.2); }
   }
   flat('asphalt', -60.26, -60.245, y1 + 0.012, y1 + 0.015, F0, B0); for (let z = 7.5; z < B0; z += 1.5) flat('asphalt', X0, X1, y1 + 0.012, y1 + 0.015, z, z + 0.012);
   for (const s of [-1, 1]) for (let i = 0; i < 14; i++) { // 圓環：左右兩片弦月，淡紫灰沖孔板上有雲紋
-    const RO = 4.05, RI = 2.95, cy = 4.18, lim = Math.asin(2.62 / RO), q = lim + (Math.PI - 2 * lim) * (i + 0.5) / 14, m = (RO + RI) / 2, w = (Math.PI - 2 * lim) / 14;
+    const RO = 4.05, RI = 2.95, cy = 4.18, lim = Math.asin(2.62 / RO), end = 0.6, q = lim + (Math.PI - lim - end) * (i + 0.5) / 14, m = (RO + RI) / 2, w = (Math.PI - lim - end) / 14; // 下端伸到圓台面上，重量才有地方落
     const P = (r, d = 0) => [X1 + 0.3 + d, cy + r * Math.cos(q), C + s * r * Math.sin(q)];
-    beam('moon', P(m), [0.08, RO - RI, w * RO + 0.03], [s * q, 0, 0]); for (const r of [RO, RI]) beam('steel', P(r), [0.12, 0.05, w * r + 0.03], [s * q, 0, 0]);
+    beam('moon', P(m), [0.08, RO - RI, w * RO + 0.03], [s * q, 0, 0]); for (const r of [RO, RI]) beam('steel', P(r), [0.12, 0.05, w * r + 0.06], [s * q, 0, 0]);
     beam('lilac', P(m + 0.28 * Math.sin(i * 1.4)), [0.1, 0.05, w * m * 0.9], [s * (q + 0.5 * Math.cos(i * 1.4)), 0, 0]); if (i % 3 === 1) beam('lilac', P(m - 0.2 * Math.sin(i)), [0.1, 0.05, w * m * 0.7], [s * (q - 0.7), 0, 0]);
   }
+  for (const s of [-1, 1]) for (const y of [1.45, 4.25, 7.1]) { const r = 4.05, z = C + s * Math.sqrt(Math.max(0, r * r - (y - 4.18) ** 2)), post = C + s * 2.72; flat('steel', X1 - 0.02, X1 + 0.3, y - 0.05, y + 0.05, Math.min(post, C + s * 2.86), Math.max(post, C + s * 2.86)); flat('steel', X1 + 0.24, X1 + 0.3, y - 0.05, y + 0.05, Math.min(post, z - s * 0.4), Math.max(post, z - s * 0.4)); } // 圓環鎖在兩根柱子上的鐵件
   // 圓形平台：水泥圓盤、褐色木棧板、最外圈水泥階
-  disc('concrete', X1 - 0.3, C, 2.55, y1, y1 + 0.018);
+  disc('concrete', X1 - 0.3, C, 2.55, y1, y1 + 0.025);
   for (const [c, r, h] of [['concrete', 2.3, y1], ['deck', 4.1, 0.6], ['concrete', 4.7, 0.3]]) { disc(c, X1, C, r, 0, h, 0, Math.PI, 28); solidPoly(arcPoints(X1, C, r, 0, Math.PI, 20), h); }
   arcs.push({ color: 'darkWood', x: X1, z: C, r: 4.11, from: 0, to: Math.PI, y0: 0.3, y1: 0.56 });
 
@@ -117,9 +118,9 @@ export function buildCourtyard({ FLOOR0, FLOOR_H, SLAB, RAIL, BACK, box, beam, b
   {
     const z = F0 - 3; flat('white', -63, -62, y1, y1 + H, z, z + 0.03); flat('white', -60.6, -59.1, y1, y1 + H, z, z + 0.03); flat('white', -62, -60.6, y1 + 2.3, y1 + H, z, z + 0.03);
     signs.push({ mural: 'robot', x: -60.1, y: y1 + 1.05, z: z + 0.05, ry: 0, w: 0.9, h: 2.05 });
-    for (const x of [-62.5, -59.35]) { rod('steel', [x, y1 + 1.55, z + 0.03], [x, y1 + 1.55, z + 0.06], 0.23); rod('window', [x, y1 + 1.55, z + 0.06], [x, y1 + 1.55, z + 0.066], 0.2); box('white', x - 0.4, x + 0.25, y1 + 0.72, y1 + 0.86, z + 0.03, z + 0.5); for (const q of [-0.2, 0.05]) flat('steel', x + q, x + q + 0.03, y1 + 0.86, y1 + 1.02, z + 0.08, z + 0.2); }
+    for (const x of [-61.92, -59.35]) { rod('steel', [x, y1 + 1.55, z + 0.03], [x, y1 + 1.55, z + 0.06], 0.23); rod('window', [x, y1 + 1.55, z + 0.06], [x, y1 + 1.55, z + 0.066], 0.2); box('white', x - 0.4, x + 0.25, y1 + 0.72, y1 + 0.86, z + 0.03, z + 0.5); for (const q of [-0.2, 0.05]) flat('steel', x + q, x + q + 0.03, y1 + 0.86, y1 + 1.02, z + 0.08, z + 0.2); }
   }
-  trough(-62.45, -61.6, B0 + 3, -1, 0.7); trough(-60, -58.6, B0 + 3, -1, 0.7); flat('steel', -61.6, -59.95, y1 + 2.3, y1 + 2.85, B0 + 2.93, B0 + 2.99); flat('mint', -59.7, -58.9, y1 + 1.1, y1 + 1.75, B0 + 2.96, B0 + 2.99);
+  trough(-62.33, -61.6, B0 + 3, -1, 0.7); trough(-60, -58.6, B0 + 3, -1, 0.7); flat('steel', -61.6, -59.95, y1 + 2.3, y1 + 2.85, B0 + 2.93, B0 + 2.99); flat('mint', -59.7, -58.9, y1 + 1.1, y1 + 1.75, B0 + 2.96, B0 + 3.045);
 
   // ---- 西側外牆：白磁磚、成對小窗、三座往車道的樓梯 ----
   const skin = (x, z0, z1, a, b) => flat('whiteTile', x - 0.06, x + 0.01, a, b, z0, z1);
@@ -130,19 +131,19 @@ export function buildCourtyard({ FLOOR0, FLOOR_H, SLAB, RAIL, BACK, box, beam, b
   for (const z of [-4.8, -3.2, 0.6, 2]) for (const y of [y1, y2, r2]) win(-63, z, y); for (const z of [22.3, 23.7, 26, 27.4]) for (const y of [y1, y2]) win(-62.5, z, y);
   const stairs = (z0, z1) => {
     for (let i = 0; i < 5; i++) box('stepGrey', X0 - (i + 1) * 0.32, X0 - i * 0.32, 0, 0.75 - i * 0.15, z0, z1);
-    for (const z of [z0 - 0.2, z1]) { polys.push({ color: 'whiteTile', points: [[X0, z], [X0, z + 0.2], [X0 - 1.8, z + 0.2], [X0 - 1.8, z]], y0: 0, y1: [y1 + 0.85, y1 + 0.85, 0.85, 0.85] }); beam('concrete', [X0 - 0.9, (y1 + 1.7) / 2 + 0.03, z + 0.1], [Math.hypot(1.8, y1) + 0.02, 0.08, 0.28], [0, 0, Math.atan2(y1, 1.8)]); blocker(X0 - 1.8, X0, z, z + 0.2, y1 + 0.85); }
+    for (const z of [z0 - 0.2, z1]) { polys.push({ color: 'whiteTile', points: [[X0, z], [X0, z + 0.2], [X0 - 1.8, z + 0.2], [X0 - 1.8, z]], y0: 0, y1: [y1 + 0.85, y1 + 0.85, 0.85, 0.85] }); beam('concrete', [X0 - 0.9, (y1 + 1.7) / 2 + 0.03, z + 0.1], [Math.hypot(1.8, y1) - 0.06, 0.08, 0.28], [0, 0, Math.atan2(y1, 1.8)]); blocker(X0 - 1.8, X0, z, z + 0.2, y1 + 0.85); }
   };
   stairs(F0 + 0.4, 9.2); stairs(B0 + 0.35, B0 + 2.9); stairs(BACK.south + 0.25, BACK.outer - 0.25);
-  { const z = BACK.south + 0.5; for (const [a, b] of [[[-62.75, 6.6, z], [-62.75, 3.7, z]], [[-62.75, 3.7, z], [-62.3, 3.4, z]]]) rod('steel', a, b, 0.17); } // 排煙管
+  { const z = BACK.south + 0.5; for (const [a, b] of [[[-62.73, 6.6, z], [-62.73, 3.7, z]], [[-62.73, 3.7, z], [-62.3, 3.4, z]]]) rod('steel', a, b, 0.17); } // 排煙管
 
   // ---- 停車場：車道、植草磚、車棚、汽機車 ----
   paint('grassBlock', -75.8, -71.2, -14.5, 41.5, 1.5); paint('concrete', -71.2, -64, 41, 41.7, 2); for (const x of [-70, -66.4]) paint('dark', x, x + 1.3, 41.1, 41.6, 3);
-  polys.push({ color: 'line', points: [[-68.3, -24.6], [-67.6, -23.4], [-69, -23.4]], y0: 0, y1: 0.03 }); paint('line', -68.42, -68.18, -23.4, -21.6, 1.5);
-  beam('roofUnder', [-73.4, 2.62, 13.4], [4.9, 0.1, 55.8], [0, 0, 0.06]); beam('dark', [-73.4, 2.52, 13.4], [4.7, 0.08, 55.6], [0, 0, 0.06]); flat('concrete', -70.98, -70.9, 2.68, 2.86, -14.5, 41.3);
+  polys.push({ color: 'line', points: [[-68.3, -24.6], [-67.6, -23.4], [-69, -23.4]], y0: 0, y1: 0.045 }); paint('line', -68.42, -68.18, -23.4, -21.6, 2.25);
+  beam('roofUnder', [-73.4, 2.62, 13.4], [4.9, 0.1, 55.8], [0, 0, 0.06]); beam('dark', [-73.4, 2.52, 13.4], [4.7, 0.08, 55.6], [0, 0, 0.06]); flat('concrete', -70.98, -70.9, 2.68, 2.86, -14.52, 41.32);
   for (let z = -14; z <= 41.5; z += 5.5) { box('dark', -74.9, -74.65, 0, 2.4, z - 0.12, z + 0.12); bar('dark', [-74.7, 1.7, z], [-73.4, 2.45, z], 0.14); flat('dark', -75.7, -71.1, 2.34, 2.46, z - 0.06, z + 0.06); }
   const { car } = vehicles({ beam, rod, polys, blocker });
-  [['white', 0.2], ['screen'], ['steel'], ['white', 0.25], ['dark', 0.2], ['steelBlue'], ['white'], ['screen', 0.2], ['steel', 0.2], ['white', 0.2]].forEach(([c, t], i) => car(-73.2, -11.5 + i * 3.1 + (i > 6 ? 0.8 : 0), 0, c, t));
-  car(-73.2, 39.6, 0, 'steelBlue', 0.25); car(-73.2, 36.1, 0, 'white', 0.3);
+  [['white', 0.2], ['screen'], ['steel'], ['white', 0.25], ['dark', 0.2], ['steelBlue'], ['white'], ['screen', 0.2], ['steel', 0.2], ['white', 0.2]].forEach(([c, t], i) => car(-73.2, [-12.5, -10, -7, -4.5, -1.5, 1, 4, 6.5, 12, 15][i], 0, c, t)); // 車棚的柱子每 5.5 公尺一根，每一格停兩輛
+  car(-73.2, 39.5, 0, 'steelBlue', 0.25); car(-73.2, 37, 0, 'white', 0.3);
   car(-66.5, -19, -E, 'steel', 0.35); car(-66.4, -25, -E, 'white', 0.2);
   for (let i = 0; i < 12; i++) { // 機車
     const z = 22.2 + i * 1.05, x = -72.6 + (i % 3) * 0.12, c = ['screen', 'white', 'pinkRack', 'steelBlue', 'red', 'frost'][i * 5 % 6], P = (k, a0, a1, h0, h1, w) => flat(k, x + a0, x + a1, h0, h1, z - w, z + w);
@@ -150,7 +151,7 @@ export function buildCourtyard({ FLOOR0, FLOOR_H, SLAB, RAIL, BACK, box, beam, b
     P(c, -0.75, -0.05, 0.42, 0.72, 0.15); P('screen', -0.7, 0.1, 0.72, 0.82, 0.14); P(c, -0.05, 0.4, 0.25, 0.33, 0.16); beam(c, [x + 0.42, 0.62, z], [0.12, 0.75, 0.32], [0, 0, 0.25]); P('dark', 0.24, 0.32, 0.98, 1.03, 0.32); P('white', 0.42, 0.48, 0.82, 0.92, 0.09); for (const s of [-1, 1]) flat('window', x + 0.28, x + 0.31, 1.05, 1.18, z + s * 0.32 - 0.06, z + s * 0.32 + 0.06);
     blocker(x - 0.85, x + 0.75, z - 0.25, z + 0.25, 1);
   }
-  rod('steel', [-74.3, 0.2, -17], [-74.3, 2.7, -17], 0.95); for (const h of [0.7, 1.3, 1.9, 2.5]) rod('shutter', [-74.3, h, -17], [-74.3, h + 0.05, -17], 1); rod('shutter', [-74.3, 2.7, -17], [-74.3, 2.95, -17], 0.95, 0.3); blocker(-75.3, -73.3, -18, -16, 3); // 不鏽鋼水塔
+  rod('concrete', [-74.3, -0.06, -17], [-74.3, 0.2, -17], 1.02); rod('steel', [-74.3, 0.2, -17], [-74.3, 2.7, -17], 0.95); for (const h of [0.7, 1.3, 1.9, 2.5]) rod('shutter', [-74.3, h, -17], [-74.3, h + 0.05, -17], 1); rod('shutter', [-74.3, 2.7, -17], [-74.3, 2.95, -17], 0.95, 0.3); blocker(-75.3, -73.3, -18, -16, 3); // 不鏽鋼水塔
   // 建築旁的小葉欖仁與修剪過的七里香
   for (const z of [-5, 0.2, 11, 13.9, 16.9, 23.2, 27]) trees.push([-64.7, z, 0.9 + (z & 3) * 0.05, 0, 14]);
   for (const [z, s] of [[22, 0.7], [24.6, 0.75], [26, 0.7], [33.4, 0.8], [35, 0.75]]) trees.push([-63.7, z, s, 0, 37]);

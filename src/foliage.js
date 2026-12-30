@@ -1,8 +1,8 @@
 // 樹葉：一張卡片是一小枝葉子。葉形、葉脈、深淺在載入時畫進貼圖，再隨植物的顏色染色。
 import * as THREE from 'three';
 import { turfMap, TURF, TURFS } from './turf.js';
+import { CARD } from './plants.js';
 
-export const CARD = { oval: 2.7, whorl: 2.5, pinnate: 1.9, needle: 1.7 }; // 卡片邊長是葉片大小的幾倍
 const N = 512;
 
 // 一片葉子：從 (x, y) 往 a 方向長，長 L、寬 W；wide 是最寬處的位置（0 葉柄、1 葉尖）

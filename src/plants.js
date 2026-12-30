@@ -1,7 +1,7 @@
 // 校園植物：依「校園植物尋寶圖」的 38 種植物建模與配置。
 // 花、葉、果實的形狀與顏色參考學習單；花果不分季節一起顯示，方便辨認。
 
-import { CARD } from './foliage.js';
+export const CARD = { oval: 2.7, whorl: 2.5, pinnate: 1.9, needle: 1.7 }; // 卡片邊長是葉片大小的幾倍
 
 // form 樹形；h 樹高、w 樹冠半徑（公尺）；leaf [形狀, 大小, 顏色]；bloom 花、fruit 果 [形狀, 大小, 顏色, 數量]；bark 樹皮
 const S = (name, form, h, w, leaf, bloom, fruit, bark = 0x7a6552) => ({ name, form, h, w, leaf, bloom, fruit, bark });
@@ -224,7 +224,7 @@ export function plantView(trees, kind, physics) {
   let best = null;
   for (const [x, z, , y = 0, k] of trees) if (k === kind && y < 1) for (const d of [far, far * 0.8, far * 0.6]) for (let i = 0; i < 16; i++) {
     const a = i * Math.PI / 8, sin = Math.sin(a), cos = Math.cos(a), px = x + sin * d, pz = z + cos * d, reach = d - (kind === 1 ? 5 : y ? 2.4 : 1);
-    let clear = 0; while (clear < reach && !physics.hits(px - sin * clear, 0.05, pz - cos * clear).length) clear += 0.5;
+    let clear = 0; while (clear < reach && !physics.hits(px - sin * clear, 0.36, pz - cos * clear).length) clear += 0.5;
     if (clear < reach || !clear) continue;
     const cover = trees.filter(([tx, tz, , ty, tk = 0]) => {
       if (ty || (tx === x && tz === z)) return false;

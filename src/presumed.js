@@ -11,13 +11,13 @@ export function buildPresumed({ y1, y2, y3, box, flat, rod, block, text, desk, o
   };
   const sofa = (x, y, z, L, face, c = 'navy') => { // face：坐著時面向 n s e w
     const X = face === 'e' || face === 'w', h = [X ? 0.4 : L / 2, X ? L / 2 : 0.4], s = face === 'e' || face === 's' ? -1 : 1;
-    box(c, x - h[0], x + h[0], y + 0.08, y + 0.42, z - h[1], z + h[1]);
+    box(c, x - h[0], x + h[0], y + 0.01, y + 0.42, z - h[1], z + h[1]);
     X ? box(c, x + s * 0.3 - 0.1, x + s * 0.3 + 0.1, y + 0.42, y + 0.85, z - h[1], z + h[1]) : box(c, x - h[0], x + h[0], y + 0.42, y + 0.85, z + s * 0.3 - 0.1, z + s * 0.3 + 0.1);
     for (const k of [-1, 1]) X ? flat(c, x - 0.4, x + 0.4, y + 0.42, y + 0.6, z + k * (L / 2 - 0.07) - 0.07, z + k * (L / 2 - 0.07) + 0.07) : flat(c, x + k * (L / 2 - 0.07) - 0.07, x + k * (L / 2 - 0.07) + 0.07, y + 0.42, y + 0.6, z - 0.4, z + 0.4);
   };
   const table = (c, x, y, z, w, d, h = 0.72, leg = 'steel') => { flat(c, x - w / 2, x + w / 2, y + h - 0.04, y + h, z - d / 2, z + d / 2); for (const a of [-1, 1]) for (const b of [-1, 1]) flat(leg, x + a * (w / 2 - 0.06) - 0.025, x + a * (w / 2 - 0.06) + 0.025, y, y + h - 0.04, z + b * (d / 2 - 0.06) - 0.025, z + b * (d / 2 - 0.06) + 0.025); block(x - w / 2, x + w / 2, z - d / 2, z + d / 2, y, h); };
   const stool = (c, x, y, z, h = 0.44) => { rod(c, [x, y + h - 0.05, z], [x, y + h, z], 0.16); rod('steel', [x, y + 0.02, z], [x, y + h - 0.05, z], 0.025); rod('steel', [x, y + 0.012, z], [x, y + 0.03, z], 0.13); };
-  const chair = (c, x, y, z, s) => { flat(c, x - 0.2, x + 0.2, y + 0.42, y + 0.46, z - 0.2, z + 0.2); flat(c, x - 0.2, x + 0.2, y + 0.55, y + 0.85, z + s * 0.19 - 0.015, z + s * 0.19 + 0.015); for (const a of [-0.18, 0.16]) for (const b of [-0.18, 0.16]) flat('steel', x + a, x + a + 0.02, y, y + 0.42, z + b, z + b + 0.02); };
+  const chair = (c, x, y, z, s) => { flat(c, x - 0.2, x + 0.2, y + 0.42, y + 0.46, z - 0.2, z + 0.2); flat(c, x - 0.2, x + 0.2, y + 0.55, y + 0.85, z + s * 0.19 - 0.015, z + s * 0.19 + 0.015); flat('steel', x - 0.02, x + 0.02, y + 0.45, y + 0.57, z + s * 0.185 - 0.012, z + s * 0.185 + 0.012); for (const a of [-0.18, 0.16]) for (const b of [-0.18, 0.16]) flat('steel', x + a, x + a + 0.02, y, y + 0.42, z + b, z + b + 0.02); };
   const shelf = (x0, x1, z0, z1, y, h, n, front) => { // 開放書架，front：開口朝向
     box('wood', x0, x1, y, y + h, z0, z1); const X = front === 'e' || front === 'w', f = { e: x1, w: x0, s: z1, n: z0 }[front], o = front === 'e' || front === 's' ? 1 : -1, a0 = X ? z0 : x0, a1 = X ? z1 : x1;
     const F = (c, a, b, p, q, t) => X ? flat(c, Math.min(f, f + o * t), Math.max(f, f + o * t), y + p, y + q, a, b) : flat(c, a, b, y + p, y + q, Math.min(f, f + o * t), Math.max(f, f + o * t));
@@ -29,7 +29,7 @@ export function buildPresumed({ y1, y2, y3, box, flat, rod, block, text, desk, o
     desk(-5.2, y, 10, E, 'white', 1.8, 0.9); officeChair(-6.1, y, 10, -E, 'screen'); monitor(-5.3, y + 0.75, 10.5, -E); papers(-5.1, y + 0.75, 9.5, 4, 1);
     shelf(x0 + 0.02, x0 + 0.4, 8, 12.2, y, 2.1, 5, 'e'); fileCabinet(-4.5, -1.4, z1 - 0.45, z1 - 0.02, y, 'n');
     sofa(5.2, y, 11.9, 2.1, 'n', 'trunk'); sofa(5.2, y, 9, 2.1, 's', 'trunk'); sofa(7.5, y, 10.4, 0.95, 'w', 'trunk'); table('greyWood', 5.2, y, 10.45, 1.3, 0.65, 0.42, 'dark');
-    for (const x of [1.8, 8.2]) { rod('step', [x, y, z1 - 0.5], [x, y + 0.4, z1 - 0.5], 0.16, 0.21); for (let i = 0; i < 5; i++) rod('hedge', [x, y + 0.35, z1 - 0.5], [x + 0.28 * Math.cos(i * 1.26), y + 1.15 + (i % 2) * 0.15, z1 - 0.5 + 0.28 * Math.sin(i * 1.26)], 0.03, 0.05); }
+    for (const x of [1.8, 8.2]) { box(null, x - 0.18, x + 0.18, y, y + 1.1, z1 - 0.68, z1 - 0.32); rod('step', [x, y, z1 - 0.5], [x, y + 0.4, z1 - 0.5], 0.16, 0.21); for (let i = 0; i < 5; i++) rod('hedge', [x, y + 0.35, z1 - 0.5], [x + 0.28 * Math.cos(i * 1.26), y + 1.15 + (i % 2) * 0.15, z1 - 0.5 + 0.28 * Math.sin(i * 1.26)], 0.03, 0.05); }
   }
   { // 校史室：沿牆展示櫃與中央玻璃展櫃
     const y = y2, x0 = 0.6, x1 = 13.1, z0 = 12.9, z1 = 20; base(y, x0, x1, z0, z1, 'oakFloor');
@@ -68,7 +68,7 @@ export function buildPresumed({ y1, y2, y3, box, flat, rod, block, text, desk, o
   { // 健康中心：兩張病床與隔簾、護理師辦公桌、藥品櫃、身高體重計
     const y = y1, x0 = 7.6, x1 = 16.62, z0 = -6.3, z1 = 3.3; base(y, x0, x1, z0, z1);
     for (const x of [12.7, 15]) { box('white', x - 0.45, x + 0.45, y + 0.3, y + 0.55, z0 + 0.25, z0 + 2.2); flat('paleBlue', x - 0.46, x + 0.46, y + 0.55, y + 0.6, z0 + 0.8, z0 + 2.21); flat('white', x - 0.3, x + 0.3, y + 0.55, y + 0.66, z0 + 0.3, z0 + 0.65); for (const a of [-0.42, 0.38]) for (const z of [0.3, 2.1]) flat('steel', x + a, x + a + 0.04, y, y + 0.3, z0 + z, z0 + z + 0.04); }
-    for (const x of [11.7, 13.85]) { rod('steel', [x, y + 2.1, z0 + 0.05], [x, y + 2.1, z0 + 2.5], 0.012); for (let i = 0; i < 9; i++) flat('mint', x - 0.03 + (i % 2) * 0.03, x + 0.01 + (i % 2) * 0.03, y + 0.35, y + 2.08, z0 + 0.1 + i * 0.13, z0 + 0.22 + i * 0.13); }
+    for (const x of [11.7, 13.85]) { rod('steel', [x, y + 2.1, z0 - 0.1], [x, y + 2.1, z0 + 2.5], 0.012); for (let i = 0; i < 9; i++) flat('mint', x - 0.03 + (i % 2) * 0.03, x + 0.01 + (i % 2) * 0.03, y + 0.35, y + 2.08, z0 + 0.1 + i * 0.13, z0 + 0.22 + i * 0.13); }
     desk(9.2, y, -3.2, 0, 'white'); monitor(9.1, y + 0.75, -3.3, 0); officeChair(9.1, y, -2.4, 0, 'deepTeal'); papers(9.6, y + 0.75, -3.2, 4, 1); stool('navy', 10.4, y, -3, 0.46);
     fileCabinet(x0 + 0.05, x0 + 0.48, -6, -4.1, y, 'e'); box('white', x1 - 0.45, x1 - 0.03, y, y + 0.85, -2.6, 0.6); for (let i = 0; i < 6; i++) flat(['white', 'brown', 'green', 'paleBlue', 'orange', 'steel'][i], x1 - 0.32, x1 - 0.18, y + 0.85, y + 1.02 + (i % 3) * 0.05, -2.4 + i * 0.42, -2.26 + i * 0.42);
     box('white', x1 - 0.75, x1 - 0.2, y, y + 0.12, 1.3, 1.85); flat('steel', x1 - 0.24, x1 - 0.2, y + 0.12, y + 2, 1.55, 1.6); flat('screen', x1 - 0.3, x1 - 0.16, y + 1.1, y + 1.3, 1.47, 1.68); // 身高體重計
@@ -88,7 +88,7 @@ export function buildPresumed({ y1, y2, y3, box, flat, rod, block, text, desk, o
   }
   { // 幼兒休息室：木地板、一排排小床墊、棉被櫃
     const y = y1, x0 = -45.25, x1 = -36.7, z0 = 21.6, z1 = 29.2; base(y, x0, x1, z0, z1, 'oakFloor');
-    for (let r = 0; r < 2; r++) for (let i = 0; i < 7; i++) { const x = -43.9 + i * 0.95, z = 24.4 + r * 1.8; flat(['steelBlue', 'pinkTop', 'lightGreen'][(i + r) % 3], x - 0.36, x + 0.36, y + 0.012, y + 0.09, z - 0.65, z + 0.65); flat('white', x - 0.22, x + 0.22, y + 0.09, y + 0.15, z - 0.6, z - 0.32); }
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 7; i++) { const x = -43.9 + i * 0.95, z = 24.4 + r * 1.8; box(['steelBlue', 'pinkTop', 'lightGreen'][(i + r) % 3], x - 0.36, x + 0.36, y + 0.012, y + 0.09, z - 0.65, z + 0.65); flat('white', x - 0.22, x + 0.22, y + 0.09, y + 0.15, z - 0.6, z - 0.32); }
     shelf(x0 + 0.03, x0 + 0.45, 24, 28.6, y, 1.2, 3, 'e');
   }
 }

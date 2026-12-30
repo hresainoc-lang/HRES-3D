@@ -1,5 +1,6 @@
 // 玩家與方塊碰撞。玩家是直立長方體，可以自動跨上 0.35 公尺以內的台階。
-const RADIUS = 0.28, HEIGHT = 1.65, STEP = 0.35, CELL = 5, EPS = 1e-4;
+import { BODY, GROUND } from './standard.js';
+const { RADIUS, HEIGHT } = BODY, { STEP } = GROUND, CELL = 5, EPS = 1e-4;
 export const EYE = 1.5;
 
 // pits：地下室的範圍 [x0, x1, z0, z1]，那裡的地面不是 y = 0
@@ -14,13 +15,13 @@ export function createPhysics(boxes, pits = []) {
       grid.has(k) ? grid.get(k).push(b) : grid.set(k, [b]);
     }
   }
-  const hits = (x, y, z) => {
+  const hits = (x, y, z, tall = HEIGHT) => { // tall：驗證工具用來一次查出整根柱狀範圍
     const out = [];
     for (let i = cell(x - RADIUS); i <= cell(x + RADIUS); i++) for (let j = cell(z - RADIUS); j <= cell(z + RADIUS); j++) {
       for (const b of grid.get(i + ',' + j) ?? []) {
         if (b.off) continue; // 打開的門
         if (x + RADIUS > b.x0 && x - RADIUS < b.x1 && z + RADIUS > b.z0 && z - RADIUS < b.z1 &&
-          y + HEIGHT > b.y0 + EPS && y < b.y1 - EPS) out.push(b);
+          y + tall > b.y0 + EPS && y < b.y1 - EPS) out.push(b);
       }
     }
     return out;

@@ -1,3 +1,4 @@
+import { outward, isConvex, windingOf } from './shape.js';
 import { cabin, FLOORS, LIFT, ride, tick } from './lift.js';
 import { doorAhead, leaf, pose, toggle } from './doors.js';
 import * as THREE from 'three';
@@ -147,9 +148,10 @@ for (const { color, at, size, rot } of world.beams) {
   put(color, new THREE.Matrix4().compose(new THREE.Vector3(...at),
     new THREE.Quaternion().setFromEuler(new THREE.Euler(rot[0], rot[1], rot[2], 'YXZ')), new THREE.Vector3(...size)));
 }
+const isMark = (color, m) => color === 'line' && m.elements[13] < 0.3; // 地面標線：弧線切成小段，也要和直線留得一樣遠，不當成小零件拿掉
 const cellsOf = new Map(), WIDE = 20, side3 = new THREE.Vector3();
 function ranked(items) { // 由大到小排：遠處只送前面看得清楚的（見 cull.js 的 enough）
-  const list = items.map(it => { side3.setFromMatrixScale(it[0]); const [, mid, long] = side3.toArray().sort((p, q) => p - q); return [Math.sqrt(mid * long), it]; }).sort((a, b) => b[0] - a[0]);
+  const list = items.map(it => { side3.setFromMatrixScale(it[0]); const [, mid, long] = side3.toArray().sort((p, q) => p - q); return [Math.sqrt(mid * long) * (isMark(it[1], it[0]) ? 5 : 1), it]; }).sort((a, b) => b[0] - a[0]);
   const mesh = bulk(unit, list.map(v => v[1])); mesh.userData.sizes = Float32Array.from(list, v => v[0]); return mesh;
 }
 for (const [color, list] of shell) { // 外殼：透明的照顏色分；其餘按 24 公尺方格分區，看不到的區不送；細小的零件另外成組，遠了就不畫
@@ -159,7 +161,7 @@ for (const [color, list] of shell) { // 外殼：透明的照顏色分；其餘�
   }
   for (const m of list) {
     side3.setFromMatrixScale(m); const [, mid, long] = side3.toArray().sort((p, q) => p - q), e = m.elements;
-    const key = long > WIDE ? 'wide' : [Math.floor(e[12] / 24), Math.floor(e[14] / 24), mid < 0.07 || long < 0.3 ? `fine${e[13] < 0.6 ? 0 : Math.round((e[13] - 0.9) / 3.6 - 0.4) + 1}` : ''].join();
+    const key = long > WIDE ? 'wide' : [Math.floor(e[12] / 24), Math.floor(e[14] / 24), (mid < 0.07 || long < 0.3) && !isMark(color, m) ? `fine${e[13] < 0.6 ? 0 : Math.round((e[13] - 0.9) / 3.6 - 0.4) + 1}` : ''].join();
     cellsOf.has(key) ? cellsOf.get(key).push([m, color]) : cellsOf.set(key, [[m, color]]);
   }
 }
@@ -241,15 +243,12 @@ for (const { color, a, b, ra, rb, ball } of world.rods) {
 for (const { color, x, z, r, from, to, y0, y1 } of world.arcs) {
   piece(new THREE.CylinderGeometry(r, r, y1 - y0, 32, 1, true, from, to - from), color, THREE.DoubleSide).place(new THREE.Matrix4().setPosition(x, (y0 + y1) / 2, z));
 }
-for (const { color, points, y0, y1, flat, seam } of world.polys) { // 凸多邊形：上下兩面加側面
-  const n = points.length, h = (v, i) => Array.isArray(v) ? v[i] : v, pos = [];
+for (const poly of world.polys) { // 多邊形：上下兩面加側面，先把順序統一成法線朝外
+  const { color, flat, seam } = poly, { points, y0, y1 } = outward(poly), n = points.length, h = (v, i) => Array.isArray(v) ? v[i] : v, pos = [];
   const lo = i => [points[i % n][0], h(y0, i % n), points[i % n][1]], hi = i => [points[i % n][0], h(y1, i % n), points[i % n][1]];
-  for (let i = 0; i < n; i++) {
-    if (flat) { if (i > 0 && i < n - 1) pos.push(...hi(0), ...hi(i), ...hi(i + 1)); continue; }
-    if (seam && i % 2) { if (i < n - 1) pos.push(...hi(0), ...hi(i), ...hi(i + 1), ...lo(0), ...lo(i + 1), ...lo(i)); continue; } // 同一面牆接續的兩端不畫，才不會有接縫線
-    if (i > 0 && i < n - 1) pos.push(...hi(0), ...hi(i), ...hi(i + 1), ...lo(0), ...lo(i + 1), ...lo(i));
-    pos.push(...lo(i), ...lo(i + 1), ...hi(i + 1), ...lo(i), ...hi(i + 1), ...hi(i));
-  }
+  const cap = isConvex(points) ? Array.from({ length: n - 2 }, (_, i) => [0, i + 1, i + 2]) : THREE.ShapeUtils.triangulateShape(points.map(p => new THREE.Vector2(...p)), []).map(t => windingOf(t.map(i => points[i])) > 0 ? t.reverse() : t); // 往內凹的要切成三角形，直接連成扇形會蓋出外框
+  for (const [i, j, k] of cap) { pos.push(...hi(i), ...hi(j), ...hi(k)); if (!flat) pos.push(...lo(i), ...lo(k), ...lo(j)); }
+  if (!flat) for (let i = 0; i < n; i++) if (!(seam && i % 2)) pos.push(...lo(i), ...lo(i + 1), ...hi(i + 1), ...lo(i), ...hi(i + 1), ...hi(i)); // 同一面牆接續的兩端不畫，才不會有接縫線
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.computeVertexNormals();
@@ -326,7 +325,7 @@ for (const t of world.tracks) {
   };
   ring(t.outer, t.inner, 'track', 0.05); ring(t.inner, t.inner - 0.75, 'fieldGreen', 0.045); // 內圈一道綠色邊帶
   const lanes = 6, w = (t.outer - t.inner) / lanes;
-  for (let i = 0; i <= lanes; i++) ring(t.inner + i * w + 0.03, t.inner + i * w - 0.03, 'line', 0.09);
+  for (let i = 0; i <= lanes; i++) ring(t.inner + i * w + 0.03, t.inner + i * w - 0.03, 'line', 0.063);
 }
 
 const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
@@ -904,5 +903,6 @@ let queueDone = false; const waiting = [...new Set((() => { const l = []; scene.
 function prime() { if (!playing || !fine) return; const t = waiting.pop(); if (t) renderer.initTexture(t); else queueDone = true; }
 await stage('畫出第一格…', 0.95); draw(); { const gl = renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); } // 第一格最慢，畫完才讓人按「開始」，一進去才不會頓住
 $('loading').hidden = true; $('play').hidden = false; $('play').disabled = false; document.body.classList.remove('loading');
-window.campus = { ready: performance.now(), loadMs: performance.now() - began, scene, motion, setQuality, settings, applySettings, get level() { return level.id; }, get scale() { return speed.scale; }, culler, lift, doors: world.doors, useDoor, player, goTo, look: (y, p) => { yaw = y; pitch = p; eyeY = player.y; }, PLACES, renderer, camera, draw }; // 測試與除錯用
+window.campus = { ready: performance.now(), loadMs: performance.now() - began, scene, motion, setQuality, settings, applySettings, get level() { return level.id; }, get scale() { return speed.scale; }, culler, lift, doors: world.doors, useDoor, player, goTo, look: (y, p) => { yaw = y; pitch = p; eyeY = player.y; }, world, THREE, start: () => { if (!playing) $('play').click(); }, PLACES, renderer, camera, draw }; // 測試與除錯用
 requestAnimationFrame(frame);
+if (query.has('debug')) import('../dev/panel.js').then(m => m.start(window.campus)).catch(e => console.warn('除錯介面沒有載入：', e.message)); // 只在網址加 ?debug 時載入；公開版不含 dev/

@@ -1,6 +1,7 @@
 // 全校的柏油路面：每片路用一條封閉的外框描出來，直線接圓弧，整片同一個高度。
 // 不要再用方塊拼路；要加寬或轉彎就改外框的點。點是 [x, z, 轉角半徑]。
-export const ROAD_Y = 0.03;
+import { ROAD_Y } from './standard.js';
+export { ROAD_Y };
 
 // 前棟東側的轉彎線，路和旁邊的水泥走道共用
 export const EAST_BEND = [[67.75, -7.9], [70.4, -4.88, 6]];

@@ -2,6 +2,7 @@
 //   node tools/measure.cjs count  high 1280x720 [截圖資料夾]   繪製次數、三角形、貼圖數，順便截圖
 //   node tools/measure.cjs time   high 640x360                 每格時間（請單獨跑，不要同時做別的事）
 //   node tools/measure.cjs leak   high 480x270                 來回傳送，看資源有沒有一直增加
+// 環境變數 OLD=網址 可改拿別的版本當舊版
 // 第五個參數可指定版本：old 或 new；第六個參數指定地點代號（逗號分隔）
 const { chromium } = require('playwright'), fs = require('node:fs');
 const VIEWS = { gate: ['校門口', -1, -29.5, Math.PI, 0.05, 0.05], hall: ['川堂', -1, 1.5, Math.PI, 0.04, 0.95], court: ['中庭', -47.5, 12.4, -1.57, 0.08, 0.05], class: ['一般教室', -28.4, 0.4, 0.7, -0.05, 0.95], ai: ['AI 中心', 60.6, -28.9, -1.84, 0.05, 0.05], ball: ['籃球場', -48.4, 75.6, 0, 0, 0.05], field: ['操場', -22, 122, 0, 0.02, 0.05] };
@@ -11,7 +12,7 @@ const frames = (p, n) => p.evaluate(n => new Promise(z => { const f = () => --n 
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-precise-memory-info', '--js-flags=--expose-gc'] });
   for (const version of only && only !== '-' ? [only] : ['old', 'new']) {
     const p = await b.newPage({ viewport: { width, height } }), from = Date.now(); p.on('pageerror', e => console.log('頁面錯誤', e.message)); p.on('console', m => m.type() === 'error' && console.log('主控台錯誤', m.text().slice(0, 200)));
-    await p.goto(`http://localhost:8080/${version === 'old' ? 'baseline/index.html' : 'index.html'}?q=${q}`); await p.waitForFunction(() => window.campus, null, { timeout: 90000 }); const loadMs = Date.now() - from;
+    await p.goto(`${version === 'old' ? process.env.OLD ?? 'http://localhost:8080/baseline/index.html' : 'http://localhost:8080/index.html'}?q=${q}`); await p.waitForFunction(() => window.campus, null, { timeout: 90000 }); const loadMs = Date.now() - from;
     await p.evaluate(() => document.getElementById('play').click());
     const at = v => p.evaluate(([, x, z, yaw, pitch, y]) => { campus.goTo({ spawn: [x, z, yaw, y] }); campus.look(yaw, pitch); }, v);
     const info = () => p.evaluate(() => ({ ...campus.renderer.info.render, ...campus.renderer.info.memory }));

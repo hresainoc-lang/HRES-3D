@@ -16,7 +16,15 @@
 - 網址參數：`?q=smooth|standard|high|ultra` 固定畫質、`?hud` 顯示效能、`?cull=0` 關掉遮擋剔除
 - `bash tools/release.sh`：打包公開版，不含授權未確認的圖
 
+## 檢查場景
+
+- `http://localhost:8080/?debug`：場景驗證介面。選顯示模式，點清單就會走到異常的位置；公開版不含這個功能
+- `node tools/validate.mjs`：列出全校異常數量（約 15 秒）
+- `node tools/patrol.cjs http://localhost:8080/ 結果.json`：自動相機巡檢，找閃爍（需 playwright）
+
 ## 文件
+
+- `docs/GEOMETRY_REPORT.md` 幾何與碰撞報告、`docs/PATROL_REPORT.md` 相機巡檢、`docs/BUILDING_RULES.md` 構件接合規範、`docs/validation/issues.csv` 異常清單
 
 - `docs/TEACHER_VERIFICATION.md`：**要請老師確認的事項**
 - `docs/CAMPUS_ACCURACY.md` 真實度分級、`docs/CAMPUS_RESEARCH.md` 資料來源、`docs/ASSET_LICENSES.md` 授權
@@ -37,6 +45,8 @@
 - `src/office.js`：中棟一樓大辦公室與兩側通道
 - `src/toilets.js`：大辦公室兩側通道旁的男廁、女廁
 - `src/look.js`：畫面質感（材質紋理與反光、小物件圓角、室內外光線差、牆角暗影、色調）
+- `src/standard.js` 共用尺寸基準、`src/solid.js` 地面碰撞、`src/shape.js` 多邊形法線
+- `dev/`：驗證規則、走動檢查、除錯介面，不會放進公開版
 - `src/quality.js` 四級畫質、`src/settings.js` 設定、`src/perf.js` 效能監測、`src/motion.js` 起步停下與固定步長、`src/atlas.js` 小牌子合併成大貼圖
 - `baseline/`：升級前的原始版本，只供比較，不要修改
 - `src/kinder.js`、`src/auditorium.js`、`src/library.js`：幼兒教室、三樓視聽教室、三樓圖書館
