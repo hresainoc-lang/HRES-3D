@@ -100,7 +100,7 @@ const PATTERNS = {
   pinkTile: [0.115, 0.1, 0, 0.3, 0.12], whiteTile: [0.115, 0.1, 0, 0.48, 0.06], lilac: [0.115, 0.1, 0, 0.2, 0.03], floorTile: [0.11, 0.11, 0, 0.35, 0.1],
   glassBlock: [0.19, 0.19, 0, -0.9, 0.5], granite: [0.02, 0.02, 0, 0, 0.4], terrazzo: [0.02, 0.02, 0, 0, 0.35],
   pebble: [0.03, 0.03, 0, 0, 0.25], vinylWood: [1.2, 1.2, 0, 0.16, 0.08], floorWhite: [1, 1, 0, 0.12, 0.02], greyWood: [1e4, 0.03, 0, 0.12, 0.06], terrTile: [0.4, 0.4, 0, 0.3, 0.1], desk: [1e4, 0.03, 0, 0.12, 0.08], tableTop: [1e4, 0.04, 0, 0.1, 0.08], curtain: [0.1, 0.1, 4, 0, 0], troffer: [0.1, 0.2, 3, 0, 0], chips: [0.45, 0.45, 5, 0, 0], acoustic: [0.6, 0.6, 6, 0, 0], maple: [1e4, 0.05, 0, 0.05, 0.05], ceiling: [0.6, 0.6, 0, 0.22, 0.03], roofUnder: [0.28, 1e4, 0, 0.35, 0], washed: [0.025, 0.025, 0, 0, 0.3], blockWhite: [0.4, 0.2, 1, 0.12, 0.05], vinyl: [0.6, 1.2, 0, 0.3, 0.05], rubber: [0.5, 0.5, 0, 0.15, 0.06], stage: [2.4, 0.15, 1, 0.15, 0.15],
-  paver: [0.22, 0.11, 1, 0.4, 0.4], pebbleWhite: [0.11, 0.09, 1, 0.6, 0.15], pebbleDark: [0.1, 0.08, 1, 0.6, 0.4], darkWood: [0.09, 1e4, 0, 0.15, 0.1], deck: [1e4, 0.15, 0, 0.45, 0.06], moon: [0.05, 0.05, 0, 0.2, 0.02], rock: [0.07, 0.03, 1, 0, 0.45], blueMetal: [1e4, 0.22, 0, 0.45, 0.04], grassBlock: [0.24, 0.12, 1, 0.5, 0.3], louvre: [0.11, 1e4, 0, 0.75, 0.1], gridTile: [0.15, 0.15, 0, 0.82, 0.05], stepDark: [0.02, 0.02, 0, 0, 0.45], ageStone: [0.02, 0.02, 0, 0, 0.3],
+  paver: [0.22, 0.11, 1, 0.4, 0.4], pebbleWhite: [0.11, 0.09, 1, 0.6, 0.15], pebbleDark: [0.1, 0.08, 1, 0.6, 0.4], darkWood: [0.09, 1e4, 0, 0.15, 0.1], deck: [1e4, 0.15, 0, 0.45, 0.06], moon: [0.05, 0.05, 0, 0.2, 0.02], rock: [0.07, 0.03, 1, 0, 0.45], blueMetal: [1e4, 0.22, 0, 0.45, 0.04], grassBlock: [0.24, 0.12, 1, 0.5, 0.3], louvre: [0.11, 1e4, 0, 0.75, 0.1], gridTile: [0.15, 0.15, 0, 0.82, 0.05], stepDark: [0.02, 0.02, 0, 0, 0.45], ageStone: [0.02, 0.02, 0, 0, 0.3], sandPit: [0.03, 0.03, 0, 0, 0.12], runway: [0.03, 0.03, 0, 0, 0.18], stoneTile: [0.6, 0.3, 0, 0.14, 0.05], laminate: [0.012, 1e4, 0, 0, 0.06],
   zebra: [1e4, 0.16, 0, 0.5, 0.12], brickPath: [0.22, 0.11, 1, 0.38, 0.3], brickGrey: [0.22, 0.11, 1, 0.38, 0.16], brickGreen: [0.22, 0.11, 1, 0.38, 0.12], playMat: [0.5, 0.5, 0, 0.25, 0.1], orangeBrick: [0.24, 0.07, 1, 0.35, 0.18], stageFloor: [0.02, 0.02, 0, 0, 0.3], gravel: [0.05, 0.05, 0, 0, 0.45], diamond: [0.3, 0.3, 0, 0.3, 0.3], track: [0.03, 0.03, 0, 0, 0.18], courtGreen: [3, 3, 0, 0, 0.05], fieldGreen: [3, 3, 0, 0, 0.06], hedge: [0.055, 0.055, 2, 0, 0], leafy: [0.055, 0.055, 2, 0, 0], hedgeDark: [0.06, 0.06, 2, 0, 0], bush: [0.055, 0.055, 2, 0, 0], hedgeTop: [0.05, 0.05, 2, 0, 0], chain: [0.08, 0.08, 0, 0.5, 0.05],
   avFloor: [1.2, 0.16, 1, 0.12, 0.2], libWood: [1.2, 0.12, 1, 0.16, 0.18], oakFloor: [1.2, 0.15, 1, 0.14, 0.14], vinylTile: [0.45, 0.45, 0, 0.18, 0.08], tileBlue: [0.45, 0.45, 0, 0.18, 0.08], tileCream: [0.45, 0.45, 0, 0.18, 0.08], tileTeal: [0.45, 0.45, 0, 0.18, 0.08], marble: [0.03, 0.03, 0, 0, 0.5], glassLight: [0.19, 0.19, 0, 0.3, 0.12], ceilPanel: [0.6, 0.6, 0, 0.25, 0.03], plaid: [0.09, 0.09, 0, 0.3, 0.25],
   block: [0.4, 0.2, 1, 0.3, 0.08], shutter: [1e4, 0.11, 0, 0.45, 0], blueRoof: [0.45, 1e4, 0, 0.18, 0], solar: [1, 1.7, 0, -1.3, 0.06], gymRoof: [0.45, 1e4, 0, 0.18, 0.03],
@@ -436,6 +436,27 @@ const PICTURES = (() => { // 大辦公室牆上的畫（照著樣子重畫的示
   const dot = (g, c, x, y, rx, ry = rx, q = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, q, 0, 7); g.fill(); };
   const hills = (g, w, h, c, base, amp, k) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, h); for (let i = 0; i <= 40; i++) g.lineTo(w * i / 40, h * (base - amp * Math.abs(Math.sin(i * 0.21 * k + k)) - amp * 0.3 * Math.sin(i * 0.9))); g.lineTo(w, h); g.fill(); };
   return {
+    // 羽球館西側外牆的交通標誌（示意：外形與配色照照片，不逐塊臨摹）
+    ...Object.fromEntries([0, 1, 2, 3].map(n => [`traffic${n}`, (g, w, h) => {
+      const c = w / 6.5, title = { 1: '禁制標誌', 3: '指示標誌' }[n]; if (title) { g.fillStyle = '#5d8a86'; g.font = `700 ${h * 0.2}px "Noto Sans TC",sans-serif`; g.textBaseline = 'middle'; [...title].forEach((t, i) => g.fillText(t, w * (0.1 + i * 0.17), h * 0.15)); }
+      for (const row of [0, 1]) for (let i = 0; i < 6; i++) {
+        const x = c * (0.3 + i * 1.02), y = h * (0.34 + row * 0.34), s = c * 0.86, m = x + s / 2, k = y + s * 0.44, r = s * 0.33, kind = (i * 3 + row * 5 + n) % 4; fill(g, '#eeeeea', x, y, s, s * 1.05); fill(g, '#55585c', x + s * 0.25, y + s * 0.88, s * 0.5, s * 0.06);
+        if (n === 0) { g.strokeStyle = '#c8302c'; g.lineWidth = s * 0.08; g.lineJoin = 'round'; g.beginPath(); g.moveTo(m, k - r); g.lineTo(m + r, k + r * 0.75); g.lineTo(m - r, k + r * 0.75); g.closePath(); g.stroke(); fill(g, '#2b2b2b', m - s * 0.03, k - r * 0.2, s * 0.06, r * 0.6); }
+        else if (n < 3) { const blue = kind === 1; dot(g, blue ? '#1f4f9c' : '#c8302c', m, k, r); if (!blue) dot(g, '#ffffff', m, k, r * 0.74); g.strokeStyle = blue ? '#ffffff' : '#c8302c'; g.lineWidth = s * 0.07; g.beginPath(); if (blue) { g.moveTo(m, k + r * 0.5); g.lineTo(m, k - r * 0.5); } else { fill(g, '#2b2b2b', m - r * 0.3, k - r * 0.3, r * 0.6, r * 0.6); g.moveTo(m - r * 0.6, k - r * 0.6); g.lineTo(m + r * 0.6, k + r * 0.6); } g.stroke(); }
+        else { fill(g, kind === 3 ? '#e9e9e4' : '#1c4486', x + s * 0.14, y + s * 0.08, s * 0.72, s * 0.72); g.fillStyle = kind === 3 ? '#222222' : '#ffffff'; g.font = `700 ${s * 0.46}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(['P', '+', 'i', '→'][kind], m, k); g.textAlign = 'left'; }
+      }
+    }])),
+    // 東側廁所入口的木紋波浪標示與吊牌（照 2023 年整修後照片重畫）
+    ...Object.fromEntries([['wcWoman', 0], ['wcMan', 1]].map(([key, man]) => [key, (g, w, h) => {
+      fill(g, '#b79c84', 0, 0, w, h); for (let i = 0; i < 70; i++) fill(g, i % 3 ? 'rgba(120,84,58,.13)' : 'rgba(255,240,220,.16)', 0, h * (i * 37 % 100) / 100, w, h * 0.0022);
+      g.save(); if (man) { g.translate(w, h); g.rotate(Math.PI); } // 女：白底在左上；男：深灰底在右下
+      g.fillStyle = man ? '#4b4a50' : '#eceae6'; g.beginPath(); g.moveTo(0, 0); g.lineTo(w * 0.92, 0); g.bezierCurveTo(w * 1.02, h * 0.14, w * 0.75, h * 0.2, w * 0.45, h * 0.28); g.bezierCurveTo(w * 0.12, h * 0.38, w * 0.1, h * 0.5, w * 0.07, h); g.lineTo(0, h); g.fill(); g.restore();
+      const c = man ? '#f2f1ee' : '#5c5b60', x = w * (man ? 0.6 : 0.42), y = h * (man ? 0.89 : 0.12), r = w * 0.13; g.strokeStyle = g.fillStyle = c; g.lineWidth = w * 0.045; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke();
+      const lines = man ? [[r * 0.7, -r * 0.7, r * 1.7, -r * 1.7], [r * 0.8, -r * 1.7, r * 1.75, -r * 1.7], [r * 1.7, -r * 1.75, r * 1.7, -r * 0.8]] : [[0, r, 0, r * 2.3], [-r * 0.65, r * 1.65, r * 0.65, r * 1.65]];
+      for (const [a, b, m, n] of lines) { g.beginPath(); g.moveTo(x + a, y + b); g.lineTo(x + m, y + n); g.stroke(); }
+      g.font = `700 ${w * 0.15}px sans-serif`; g.textAlign = 'center'; g.fillText(man ? 'MAN' : 'WOMAN', man ? x : w * 0.42, man ? h * 0.945 : h * 0.065);
+    }])),
+    wcToilet(g, w, h) { fill(g, '#c9c5c1', 0, 0, w, h); g.fillStyle = '#4a494d'; g.font = `700 ${w * 0.2}px sans-serif`; g.textAlign = 'center'; g.fillText('TOILET', w / 2, h * 0.2); g.strokeStyle = '#98938f'; g.lineWidth = w * 0.09; g.beginPath(); g.moveTo(w * 0.62, h * 0.5); g.lineTo(w * 0.78, h * 0.5); g.lineTo(w * 0.78, h * 0.34); g.lineTo(w * 0.3, h * 0.34); g.lineTo(w * 0.3, h * 0.92); g.stroke(); },
     stageBanner(g, w, h) { // 司令台橫幅：夜空、月亮、星星、太空人
       fill(g, '#23222f', 0, 0, w, h); for (let i = 0; i < 40; i++) dot(g, '#e9e6f2', w * (i * 37 % 100) / 100, h * (i * 61 % 100) / 100, 1 + i % 2); dot(g, '#aebbdc', w * 0.02, h * 0.62, w * 0.062, w * 0.062); dot(g, '#8b98c2', w * 0.03, h * 0.7, w * 0.02); dot(g, '#dfe6f4', w * 0.045, h * 0.45, w * 0.01);
       const star = (x, y, r) => { g.fillStyle = '#f0a95a'; g.beginPath(); for (let i = 0; i < 10; i++) { const q = i * Math.PI / 5 - 1.4, k = i % 2 ? r * 0.5 : r; g.lineTo(x + k * Math.cos(q), y + k * Math.sin(q)); } g.fill(); }; star(w * 0.115, h * 0.28, h * 0.17); star(w * 0.78, h * 0.42, h * 0.16); star(w * 0.86, h * 0.8, h * 0.08);
@@ -579,7 +600,7 @@ for (const s of world.signs) {
     else {
     const map = new THREE.CanvasTexture(c);
     map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
-    mat = look3d.lit(new THREE.MeshLambertMaterial({ map, transparent: !s.bg && !s.mural })); if (same) painted.set(same, mat);
+    mat = look3d.lit(new THREE.MeshLambertMaterial({ map, transparent: !s.bg && (!s.mural || /^traffic/.test(s.mural)) })); if (same) painted.set(same, mat);
     }
   }
   if (art) {
@@ -640,11 +661,11 @@ for (const place of PLACES.filter(p => p.spawn)) {
 
 { // 直接前往某間教室門口
   const select = $('room');
-  const named = world.rooms.map((r, i) => ({ ...r, i })).filter(r => r.door && (!r.wc || r.solo));
+  const named = world.rooms.map((r, i) => ({ ...r, i })).filter(r => r.door);
   for (const floor of [1, 2, 3]) {
     const g = document.createElement('optgroup');
     g.label = `${floor} 樓`;
-    for (const r of named.filter(r => Math.round((r.y - 0.9) / 3.6) + 1 === floor)) g.append(new Option(r.name, r.i));
+    for (const r of named.filter(r => Math.round((r.y - 0.9) / 3.6) + 1 === floor)) g.append(new Option(r.label ?? r.name, r.i));
     select.append(g);
   }
   select.onchange = () => {
