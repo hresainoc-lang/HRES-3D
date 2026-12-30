@@ -404,7 +404,7 @@ export function buildWorld() {
             ramp('white', lanes[0][0] + 0.01, lanes[0][1] - 0.01, dc, D1, [f, h1(D1) - U], [f + 0.02, h1(D1) - U + 0.02]); ramp('white', lanes[1][0] + 0.01, lanes[1][1] - 0.01, D0, D1, [h2(D0) - U, h2(D1) - U], [h2(D0) - U + 0.02, h2(D1) - U + 0.02]);
             B('white', s0, s1, f + N * up - 0.33, f + N * up - 0.3, D1, D2, false);
             const c1 = walls[0] + 0.05, c2 = walls[1] + 0.05, R = T + 0.1; // 扶手中心
-            tube([[c1, D0 - 0.24, h1(D0) + R - 0.1], [c1, D0 - 0.27, h1(D0) + R - 0.03], [c1, D0 - 0.2, h1(D0) + R], [c1, D0, h1(D0) + R], [c1, D1, h1(D1) + R], [c1, D1 + 0.09, h1(D1) + R], [c2, D1 + 0.09, h2(D1) + R], [c2, D1, h2(D1) + R], [c2, D0, h2(D0) + R], [c2, D0 - 0.12, h2(D0) + R]]);
+            tube([[c1, D0 - 0.24, h1(D0) + R - 0.1], [c1, D0 - 0.27, h1(D0) + R - 0.03], [c1, D0 - 0.2, h1(D0) + R], [c1, D0, h1(D0) + R], [c1, D1, h1(D1) + R], [c1, D1 + 0.09, h1(D1) + R], [c2, D1 + 0.09, h2(D1) + R], [c2, D1, h2(D1) + R], ...(L === floors - 2 && f === y ? [[c2, D0 + 0.1, h2(D0 + 0.1) + R]] : [[c2, D0, h2(D0) + R], [c2, D0 - 0.12, h2(D0) + R]])]); // 上面就是頂樓的擋牆時，扶手停在牆裡，不穿出去
             for (let k = 0; k < 5; k++) { const d = D0 + 0.1 + k * (D1 - D0 - 0.2) / 4; tube([[c1, d, h1(d) + T - 0.01], [c1, d, h1(d) + R]], 0.01); tube([[c2, d, h2(d) + T - 0.01], [c2, d, h2(d) + R]], 0.01); }
             const off = b.down ? 0.1 : 0.012; // 梯間的牆面一路接到上一層，蓋住樓板的側邊
             for (const [q0, q1] of [[s0, s0 + off], [s1 - off, s1]]) B('wall', q0, q1, f, f + FLOOR_H, D0, D2, false); B(backC, s0, s1, f, f + FLOOR_H, D2 - 0.012, D2, false);
@@ -531,8 +531,9 @@ export function buildWorld() {
   wing({ side: 'n', a0: -16.5, a1: -12.5, edge: 29, depth: 7.5, floors: 3, bare: true, backC: 'lime', bays: [{ type: 'stair', a0: -16.5, a1: -12.5, flip: true, rail: 'lime', down: true }] });
   for (let L = 0; L < 4; L++) {
     const y = FLOOR0 + L * FLOOR_H;
-    box('slab', -16.5, -15.5, L ? y - SLAB : 0, y, 31.5, L < 3 ? 32.6 : 36.5); if (!L) { box('slab', -16.5, -15.5, 0, y, 36.3, 36.5); box('slab', -12.5, -12.3, 0, y, 32.6, 36.3); } // 一樓這裡也有往地下室的樓梯
-    if (L < 3) box('whiteTile', -16.5, -15.4, y, y + FLOOR_H - SLAB, 31.4, 31.6), box('whiteTile', -16.6, -16.5, y - SLAB, y + FLOOR_H, 31.4, 36.6), box('whiteTile', -16.5, -12.5, y, y + FLOOR_H, 36.46, 36.6);
+    box('slab', -16.5, -15.5, L ? y - SLAB : 0, y, 31.4, L < 3 ? 32.6 : 36.5); if (!L) { box('slab', -16.5, -15.5, 0, y, 36.3, 36.5); box('slab', -12.5, -12.3, 0, y, 32.6, 36.3); } // 一樓這裡也有往地下室的樓梯
+    if (L === 1 || L === 2) box('whiteTile', -16.5, -15.4, y, y + FLOOR_H - SLAB, 31.4, 31.6); // 只有二、三樓：二樓接紅色消防管，三樓外面是半空。一樓是走廊通往樓梯的出口，不能有牆
+    if (L < 3) box('whiteTile', -16.6, -16.5, y - SLAB, y + FLOOR_H, 31.4, 36.6), box('whiteTile', -16.5, -12.5, y, y + FLOOR_H, 36.46, 36.6);
   }
 
   // 川堂：淡紫色磁磚牆、兩側彩繪、天花板雲彩
@@ -941,7 +942,7 @@ export function buildWorld() {
   box('steel', 43, 67, 4.4, 4.45, 85.3, 85.35, false); box('concrete', 42.9, 68.9, 5, 5.05, 86.5, 118.5, false);
   box('solar', 52.7, 67.5, 5.5, 5.6, 87, 93, false); box('solar', 52.7, 65, 5.5, 5.6, 93.6, 100.5, false); for (const x of [53.5, 58.5, 64]) for (const z of [87.6, 92.3, 94.2, 99.8]) box('steel', x, x + 0.08, 5.05, 5.5, z, z + 0.08, false); beam('blueRoof', [59.4, 6.15, 110.4], [7.8, 0.12, 16.6], [0, 0, -0.05]); box('block', 55.7, 63.1, 5.05, 5.96, 102.4, 118.4, false);
   for (const z of [88.6, 92, 109, 112.2, 114.6]) for (const x of [44, 48.4]) { box('steel', x, x + 2.4, 5.05, 5.9, z - 0.7, z + 0.7, false); box('white', x + 0.2, x + 2.2, 5.9, 6, z - 0.5, z + 0.5, false); } // 屋頂排煙機
-  box('steel', 40, 71, 0, 1.8, 83.2, 83.4); box('steel', 40, 40.2, 0, 1.8, 83.4, 133.76); box('steel', 71, 71.2, 0, 1.8, 65, 83.4); box('steel', 71.2, 73.4, 0, 1.8, 62.4, 62.6); box('steel', 77.6, 82.7, 0, 1.8, 62.4, 62.6);
+  box('steel', 40, 71, 0, 1.8, 83.2, 83.4); box('steel', 40, 40.2, 0, 1.8, 83.4, 133.76); box('steel', 71, 71.2, 0, 1.8, 62.4, 83.4); box('steel', 71.2, 73.4, 0, 1.8, 62.4, 62.6); box('steel', 77.6, 82.7, 0, 1.8, 62.4, 62.6);
   for (const y of [0.12, 0.95, 1.72]) box('steel', 73.4, 77.6, y, y + 0.06, 62.47, 62.53, false); for (let i = 0; i <= 28; i++) box('steel', 73.4 + i * 0.149, 73.43 + i * 0.149, 0.12, 1.75, 62.485, 62.515, false); // 車道盡頭的鐵柵門
   blocker(40, 71, 83.2, 83.4); blocker(40, 40.2, 83.4, 134); blocker(71, 71.2, 62.4, 83.4); blocker(71, 83, 62.4, 62.6);
   for (let i = 0; i < 7; i++) box('line', 77.8, 82, 0.04, 0.052, 68 + i * 2.6, 68.1 + i * 2.6, false); // 停車格

@@ -1,6 +1,7 @@
 // 場景驗證的各項檢查。每一項都先用格子索引找出鄰近的構件，再做精確的幾何判斷；外框重疊本身不算異常。
 import { dot, gap, gridOf, inside, middle, planes, shape, size } from './parts.js';
 
+import { basisOf, looseWalls } from './basis.js';
 import { APART } from '../src/standard.js';
 
 export const LEVELS = { error: '嚴重', warn: '疑似', minor: '輕微', ok: '通過' };
@@ -48,6 +49,12 @@ export function validate({ world, parts, trees = [], place = () => '', only = nu
       if (p.kind === 'beam' && Math.min(...p.raw?.size ?? [1]) < 0) report('反向面', 'error', at, [p], '尺寸是負的', '改成正值');
     }
     return parts.length;
+  });
+
+  // 1b 有一端沒接到任何東西的牆：要在 basis.js 說明用途，否則就是多餘的
+  run('存在依據', () => {
+    const list = looseWalls(parts, grid); for (const { p, ends, length } of list) { const why = basisOf(p); if (why) { passed.push({ at: middle(p).map(v => round(v)), why: `存在依據：${why}` }); continue; } report('無依據牆體', 'warn', middle(p), [p], `寬 ${length.toFixed(2)} 公尺的直立構件，${ends === 2 ? '兩端都' : '有一端'}沒有接到其他牆或柱，也沒有登記用途`, '確認真實校園有沒有這道牆。沒有就從生成程式移除；有就在 dev/basis.js 登記用途'); }
+    return list.length;
   });
 
   // 2 重複模型
