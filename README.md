@@ -24,7 +24,7 @@
 
 ## 文件
 
-- `docs/GEOMETRY_REPORT.md` 幾何與碰撞報告、`docs/PATROL_REPORT.md` 相機巡檢、`docs/BUILDING_RULES.md` 構件接合規範、`docs/validation/issues.csv` 異常清單
+- `docs/GEOMETRY_REPORT.md` 幾何與碰撞報告、`docs/PATROL_REPORT.md` 相機巡檢、`docs/WALL_REPORT.md` 多餘牆體、`docs/BUILDING_RULES.md` 構件接合規範、`docs/validation/issues.csv` 異常清單
 
 - `docs/TEACHER_VERIFICATION.md`：**要請老師確認的事項**
 - `docs/CAMPUS_ACCURACY.md` 真實度分級、`docs/CAMPUS_RESEARCH.md` 資料來源、`docs/ASSET_LICENSES.md` 授權
