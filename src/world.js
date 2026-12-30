@@ -532,7 +532,8 @@ export function buildWorld() {
   for (let L = 0; L < 4; L++) {
     const y = FLOOR0 + L * FLOOR_H;
     box('slab', -16.5, -15.5, L ? y - SLAB : 0, y, 31.4, L < 3 ? 32.6 : 36.5); if (!L) { box('slab', -16.5, -15.5, 0, y, 36.3, 36.5); box('slab', -12.5, -12.3, 0, y, 32.6, 36.3); } // 一樓這裡也有往地下室的樓梯
-    if (L === 1 || L === 2) box('whiteTile', -16.5, -15.4, y, y + FLOOR_H - SLAB, 31.4, 31.6); // 只有二、三樓：二樓接紅色消防管，三樓外面是半空。一樓是走廊通往樓梯的出口，不能有牆
+    if (L === 2) box('whiteTile', -16.5, -15.4, y, y + FLOOR_H - SLAB, 31.4, 31.6); // 只有三樓：外面是半空。一、二樓是走廊通往樓梯的出口，老師確認沒有牆
+    if (L < 2) box('whiteTile', -16.5, -16.3, y, y + FLOOR_H - SLAB, 31.4, 32); // 外牆在出口旁露出來的一段，加厚到和樓梯側牆齊平，牆腳才不會漏光
     if (L < 3) box('whiteTile', -16.6, -16.5, y - SLAB, y + FLOOR_H, 31.4, 36.6), box('whiteTile', -16.5, -12.5, y, y + FLOOR_H, 36.46, 36.6);
   }
 

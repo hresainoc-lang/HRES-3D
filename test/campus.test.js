@@ -54,9 +54,10 @@ test('中棟與後棟：一、二樓互通，三樓不通', () => {
   blocked(p, [[-22, 19.9]]);
 });
 
-test('中棟一樓樓梯口沒有多餘的牆，也沒有殘留的隱形碰撞', () => {
-  for (let x = -15.95; x <= -15.3; x += 0.1) for (let z = 31; z <= 32.2; z += 0.1) for (const y of [0.93, 1.6, 2.4]) assert.equal(physics.hits(x, y, z, 0.5).length, 0, `(${x.toFixed(1)}, ${y}, ${z.toFixed(1)}) 還有東西擋著`);
+test('中棟一、二樓樓梯口沒有多餘的牆，也沒有殘留的隱形碰撞', () => {
+  for (const n of [1, 2]) for (let x = -15.95; x <= -15.3; x += 0.1) for (let z = 31; z <= 32.2; z += 0.1) for (const h of [0.03, 0.7, 1.5]) assert.equal(physics.hits(x, level(n) + h, z, 0.5).length, 0, `(${x.toFixed(1)}, ${n} 樓, ${z.toFixed(1)}) 還有東西擋著`);
   const p = walk(createPlayer(-16, 30.4, 1), [[-16, 31.9], [-14, 31.8], [-16, 30.4]]); near(p.y, level(1)); // 從牆原本的位置直直穿過去再走回來
+  const q = walk(createPlayer(-16, 30.4, level(2) + 0.05), [[-16, 31.9], [-15.6, 32.4], [-15.6, 35.5]]); near(q.y, level(2) - 1.8); // 二樓也能直接走下樓
   walk(p, [[-15.6, 32.4], [-15.6, 35.5]]); near(p.y, level(1) - 1.8); // 也能直接走下地下室的樓梯
 });
 
